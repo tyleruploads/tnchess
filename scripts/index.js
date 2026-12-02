@@ -567,13 +567,50 @@ function updateCastlingRights(from, to) {
   if (from === "a8" || to === "a8") castlingRights.bQ = false;
 }
 
-function movePiece(fromSquare, toSquare) {
+function getPromotionChoice() {
+  const dialog = document.getElementById("pawn-promotion-dialog");
+  dialog.showModal();
+
+  return new Promise((resolve) => {
+    const buttons = dialog.querySelectorAll("button");
+
+    const onCancel = (event) => {
+      event.preventDefault();
+    };
+
+    const onButtonClick = (event) => {
+      const piece = event.currentTarget.getAttribute("data-piece");
+
+      buttons.forEach((btn) => {
+        btn.removeEventListener("click", onButtonClick);
+        btn.querySelector("span").className = "";
+      });
+      dialog.close();
+
+      resolve(piece);
+    };
+
+    dialog.addEventListener("cancel", onCancel);
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", onButtonClick);
+
+      const span = btn.querySelector("span");
+      span.className = "";
+
+      const colorClass = currentTurn === "w" ? "light-piece" : "dark-piece";
+      span.classList.add("promotion-piece-option", colorClass);
+    });
+  });
+}
+
+async function movePiece(fromSquare, toSquare) {
   const fromRow = parseInt(fromSquare.getAttribute("data-row"), 10);
   const fromCol = parseInt(fromSquare.getAttribute("data-col"), 10);
   const toRow = parseInt(toSquare.getAttribute("data-row"), 10);
   const toCol = parseInt(toSquare.getAttribute("data-col"), 10);
 
   const fromPieceCode = chessboardState[fromRow][fromCol];
+  const fromPieceType = chessboardState[fromRow][fromCol].charAt(0);
   const fromPieceColor = chessboardState[fromRow][fromCol].charAt(1);
   const toPieceCode = chessboardState[toRow][toCol];
 
@@ -582,6 +619,24 @@ function movePiece(fromSquare, toSquare) {
 
   if (isValidCastle(fromRow, fromCol, toRow, toCol, fromPieceColor)) {
     applyCastle(fromRow, fromCol, toRow, toCol);
+  } else if (
+    fromPieceType === "P" &&
+    (fromPieceColor === "w" ? toRow === 0 : toRow === 7)
+  ) {
+    const promotionPieceCode = `${await getPromotionChoice()}${fromPieceColor}`;
+
+    if (toPieceCode) {
+      const toPieceType = toPieceCode.charAt(0);
+      const toPieceColor = toPieceCode.charAt(1);
+
+      const capturedPieces =
+        toPieceColor === "w" ? blackCapturedPieces : whiteCapturedPieces;
+
+      capturedPieces.push(toPieceType);
+    }
+
+    chessboardState[toRow][toCol] = promotionPieceCode;
+    chessboardState[fromRow][fromCol] = "";
   } else {
     if (toPieceCode) {
       const toPieceType = toPieceCode.charAt(0);
