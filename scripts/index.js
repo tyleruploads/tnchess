@@ -3,6 +3,10 @@ const newGameButton = document.getElementById("newGameButton");
 const moveList = document.getElementById("moves");
 const turnIndicator = document.querySelector("#turn-indicator > span");
 
+const viewFENButton = document.querySelector("#FEN-button");
+const FENDialog = document.querySelector("#fen-dialog");
+const FENSpan = document.querySelector("#fen-text");
+
 const whiteInfoBar = document.querySelector(".player-info.white-player");
 const blackInfoBar = document.querySelector(".player-info.black-player");
 
@@ -30,6 +34,8 @@ let whiteCapturedPieces = [];
 let blackCapturedPieces = [];
 
 let currentTurn = "w";
+
+let fullmoveNum = 1;
 
 let enPassantDestination = "";
 let enPassantCapture = "";
@@ -61,6 +67,11 @@ let castlingRights = {
   bK: true,
   bQ: true,
 };
+
+viewFENButton.addEventListener("click", () => {
+  FENSpan.textContent = getFEN();
+  FENDialog.showModal();
+});
 
 function posString() {
   const boardStr = chessboardState
@@ -288,6 +299,63 @@ function clearHighlights() {
     const piece = sq.querySelector(".piece");
     if (piece) piece.classList.remove("selected");
   });
+}
+
+function getFEN() {
+  let FEN = "";
+
+  for (let r = 0; r < 8; r++) {
+    let blankSquares = 0;
+    for (let c = 0; c < 8; c++) {
+      const pieceCode = chessboardState[r][c];
+
+      if (pieceCode === "") {
+        blankSquares++;
+        const lastChar = FEN.at(-1);
+
+        if (lastChar >= "1" && lastChar <= "8") {
+          FEN = FEN.slice(0, -1) + (Number(lastChar) + 1);
+        } else {
+          FEN += "1";
+        }
+
+        if (c === 7 && r < 7) FEN += "/";
+
+        continue;
+      }
+
+      const pieceType = pieceCode.charAt(0);
+      const pieceColor = pieceCode.charAt(1);
+
+      const pieceTypeCased =
+        pieceColor === "w" ? pieceType.toUpperCase() : pieceType.toLowerCase();
+
+      FEN += pieceTypeCased;
+
+      if (c === 7 && r < 7) FEN += "/";
+    }
+  }
+
+  FEN += ` ${currentTurn}`;
+
+  let castlingString =
+    (castlingRights.wK ? "K" : "") +
+      (castlingRights.wQ ? "Q" : "") +
+      (castlingRights.bK ? "k" : "") +
+      (castlingRights.bQ ? "q" : "") || "-";
+
+  FEN += ` ${castlingString}`;
+
+  FEN += enPassantDestination
+    ? ` ${getNotation(enPassantDestination.charAt(0), enPassantDestination.charAt(1))}`
+    : " -";
+
+  // Halfmove clock not implemented yet; 0 as placeholder
+  FEN += " 0";
+
+  FEN += ` ${parseInt(fullmoveNum, 10)}`;
+
+  return FEN;
 }
 
 function findKing(color) {
@@ -624,6 +692,8 @@ async function movePiece(fromSquare, toSquare) {
 
   if (isValidCastle(fromRow, fromCol, toRow, toCol, fromPieceColor)) {
     applyCastle(fromRow, fromCol, toRow, toCol);
+    enPassantCapture = "";
+    enPassantDestination = "";
   } else if (
     fromPieceType === "P" &&
     (fromPieceColor === "w" ? toRow === 0 : toRow === 7)
@@ -642,6 +712,9 @@ async function movePiece(fromSquare, toSquare) {
 
     chessboardState[toRow][toCol] = promotionPieceCode;
     chessboardState[fromRow][fromCol] = "";
+
+    enPassantCapture = "";
+    enPassantDestination = "";
   } else if (fromPieceType === "P" && Math.abs(toRow - fromRow) === 2) {
     const rStep = currentTurn === "w" ? -1 : 1;
     enPassantDestination = `${toRow - rStep}${toCol}`;
@@ -678,12 +751,19 @@ async function movePiece(fromSquare, toSquare) {
 
     chessboardState[toRow][toCol] = chessboardState[fromRow][fromCol];
     chessboardState[fromRow][fromCol] = "";
+
+    enPassantCapture = "";
+    enPassantDestination = "";
   }
 
   updateCastlingRights(fromSquareNotation, toSquareNotation);
 
   drawPieces();
   drawMaterial();
+
+  if (currentTurn === "b") {
+    fullmoveNum++;
+  }
 
   currentTurn = currentTurn === "w" ? "b" : "w";
 

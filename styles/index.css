@@ -59,8 +59,6 @@ body {
 #turn-indicator {
   background-color: var(--text-main);
   color: var(--background-color);
-  margin-top: 10px;
-  margin-bottom: auto;
   min-width: 111.534px;
   text-align: center;
 }
@@ -71,8 +69,12 @@ body {
   color: var(--text-main);
   width: 110px;
   height: 50px;
+  margin-bottom: 10px;
   cursor: pointer;
-  margin-bottom: auto;
+}
+
+#rightPanel #FEN-button {
+  background-color: rgba(0, 0, 0, 0.8);
 }
 
 .horizontal-align {
@@ -185,6 +187,12 @@ h1 {
   overflow: hidden;
 
   pointer-events: auto;
+  cursor: pointer;
+}
+
+#fen-text {
+  font-family: monospace;
+  user-select: all;
   cursor: pointer;
 }
 
@@ -304,6 +312,17 @@ dialog {
   text-align: center;
   font-family: system-ui, sans-serif;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+#fen-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+#fen-dialog span {
+  font-size: 1rem;
 }
 
 dialog::backdrop {

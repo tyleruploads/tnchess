@@ -31,6 +31,7 @@
         <div id="rightPanel">
           <div id="turn-indicator"><span>White to Move</span></div>
           <div class="move-list" id="moves"></div>
+          <button id="FEN-button">View FEN</button>
           <button id="newGameButton">New Game</button>
         </div>
       </div>
@@ -51,6 +52,11 @@
         Open License
       </button>
     </footer>
+
+    <dialog id="fen-dialog">
+      <span id="fen-text"></span>
+      <button command="close" commandfor="fen-dialog">Close</button>
+    </dialog>
 
     <dialog id="pawn-promotion-dialog">
       <button data-piece="Q">
