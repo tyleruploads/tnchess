@@ -31,6 +31,9 @@ let blackCapturedPieces = [];
 
 let currentTurn = "w";
 
+let enPassantDestination = "";
+let enPassantCapture = "";
+
 document.addEventListener("DOMContentLoaded", startGame);
 
 newGameButton.addEventListener("click", startGame);
@@ -475,7 +478,9 @@ function validateMove(fromSquare, toSquare) {
           !isBlocked(fromRow, fromCol, toRow, toCol)));
     const isDiagonal = cDiff === 1 && rDiff === dir && toPiece !== "";
 
-    moveLooksValid = (isForward && toPiece === "") || isDiagonal;
+    const isEnPassant = enPassantDestination === `${toRow}${toCol}`;
+
+    moveLooksValid = (isForward && toPiece === "") || isDiagonal || isEnPassant;
   } else if (pieceType === "K") {
     moveLooksValid =
       canPieceAttack(fromRow, fromCol, toRow, toCol) ||
@@ -637,6 +642,29 @@ async function movePiece(fromSquare, toSquare) {
 
     chessboardState[toRow][toCol] = promotionPieceCode;
     chessboardState[fromRow][fromCol] = "";
+  } else if (fromPieceType === "P" && Math.abs(toRow - fromRow) === 2) {
+    const rStep = currentTurn === "w" ? -1 : 1;
+    enPassantDestination = `${toRow - rStep}${toCol}`;
+    enPassantCapture = `${toRow}${toCol}`;
+
+    chessboardState[toRow][toCol] = chessboardState[fromRow][fromCol];
+    chessboardState[fromRow][fromCol] = "";
+  } else if (
+    fromPieceType === "P" &&
+    `${toRow}${toCol}` === enPassantDestination
+  ) {
+    const capturedPieces =
+      currentTurn === "w" ? blackCapturedPieces : whiteCapturedPieces;
+
+    capturedPieces.push("P");
+
+    chessboardState[toRow][toCol] = chessboardState[fromRow][fromCol];
+    chessboardState[fromRow][fromCol] = "";
+    chessboardState[enPassantCapture.charAt(0)][enPassantCapture.charAt(1)] =
+      "";
+
+    enPassantCapture = "";
+    enPassantDestination = "";
   } else {
     if (toPieceCode) {
       const toPieceType = toPieceCode.charAt(0);
