@@ -113,6 +113,8 @@ function startGame() {
   enPassantDestination = "";
   enPassantCapture = "";
 
+  selectedSquare = null;
+
   initHistory();
   moveList.innerHTML = "";
   currentTurn = "w";
