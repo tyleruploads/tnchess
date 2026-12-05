@@ -39,7 +39,6 @@ export default defineConfig([
       "no-else-return": "error",
       "default-case-last": "error",
       "dot-notation": "error",
-      "no-console": "warn",
     },
   },
   {

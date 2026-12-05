@@ -33,6 +33,7 @@
           <div class="move-list" id="moves"></div>
           <button id="FEN-button">View FEN</button>
           <button id="newGameButton">New Game</button>
+          <button id="gameTypeButton">Play AI</button>
         </div>
       </div>
     </div>
@@ -94,6 +95,17 @@
       </p>
       <button command="close" commandfor="license-dialog">Close</button>
     </dialog>
+
+    <script type="module">
+      try {
+        const { Maia3 } = await import("https://cdn.jsdelivr.net/npm/maia3-js@0.2.0/web/+esm");
+        window.Maia3 = Maia3;
+        window.dispatchEvent(new Event("maia3-ready"));
+      } catch (err) {
+        window.maia3LoadError = err;
+        window.dispatchEvent(new Event("maia3-error"));
+      }
+    </script>
     <script src="scripts/index.js"></script>
   </body>
 </html>

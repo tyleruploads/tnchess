@@ -1,5 +1,6 @@
 const chessboardDiv = document.getElementById("chessboard");
 const newGameButton = document.getElementById("newGameButton");
+const gameTypeButton = document.getElementById("gameTypeButton");
 const moveList = document.getElementById("moves");
 const turnIndicator = document.querySelector("#turn-indicator > span");
 
@@ -15,6 +16,13 @@ const blackNetMaterialEl = document.querySelector(".player-info.black-player .ne
 
 const whiteCapturedPiecesDiv = document.querySelector(".player-info.white-player .info-pieces-container");
 const blackCapturedPiecesDiv = document.querySelector(".player-info.black-player .info-pieces-container");
+
+const MAIA_ELO = 1000;
+
+let maiaClient = null;
+let maiaBusy = false;
+
+let gameType = "OTB";
 
 let squares = null;
 let selectedSquare = null;
@@ -64,6 +72,12 @@ let castlingRights = {
 viewFENButton.addEventListener("click", () => {
   FENSpan.textContent = getFEN();
   FENDialog.showModal();
+});
+
+gameTypeButton.addEventListener("click", () => {
+  gameType = gameType === "OTB" ? "AI" : "OTB";
+  gameTypeButton.textContent = gameType === "OTB" ? "Play AI" : "Play OTB";
+  startGame();
 });
 
 function posString() {
@@ -161,6 +175,8 @@ function drawBoard() {
     square.setAttribute("data-col", col);
 
     square.addEventListener("click", () => {
+      if (gameType === "AI" && (currentTurn === "b" || maiaBusy)) return;
+
       const piece = square.querySelector(".piece");
 
       if (!selectedSquare && !piece) return;
@@ -643,7 +659,7 @@ function getPromotionChoice() {
   });
 }
 
-async function movePiece(fromSquare, toSquare) {
+async function movePiece(fromSquare, toSquare, aiPromotion = null) {
   const fromRow = parseInt(fromSquare.getAttribute("data-row"), 10);
   const fromCol = parseInt(fromSquare.getAttribute("data-col"), 10);
   const toRow = parseInt(toSquare.getAttribute("data-row"), 10);
@@ -662,7 +678,7 @@ async function movePiece(fromSquare, toSquare) {
     enPassantCapture = "";
     enPassantDestination = "";
   } else if (fromPieceType === "P" && (fromPieceColor === "w" ? toRow === 0 : toRow === 7)) {
-    const promotionChoice = await getPromotionChoice();
+    const promotionChoice = aiPromotion || (await getPromotionChoice());
     const promotionPieceCode = `${promotionChoice}${fromPieceColor}`;
 
     if (toPieceCode) {
@@ -792,6 +808,124 @@ async function movePiece(fromSquare, toSquare) {
   blackInfoBar.classList.toggle("active", currentTurn === "b");
 
   turnIndicator.textContent = indicatorText;
+
+  if (gameType === "AI" && currentTurn === "b") {
+    await makeMaiaMove(MAIA_ELO);
+  }
+}
+
+function uciToMove(uci) {
+  if (!uci || uci.length < 4) return null;
+
+  const files = "abcdefgh";
+  const fromCol = files.indexOf(uci[0]);
+  const toCol = files.indexOf(uci[2]);
+  const fromRow = 8 - Number(uci[1]);
+  const toRow = 8 - Number(uci[3]);
+  const promotion = uci[4] ? uci[4].toUpperCase() : null;
+
+  if (fromCol < 0 || toCol < 0 || fromRow < 0 || fromRow > 7 || toRow < 0 || toRow > 7) {
+    return null;
+  }
+
+  return { fromRow, fromCol, toRow, toCol, promotion };
+}
+
+function findRandomLegalMove() {
+  const legalMoves = [];
+
+  for (const fromSquare of squares) {
+    const r = Number(fromSquare.getAttribute("data-row"));
+    const c = Number(fromSquare.getAttribute("data-col"));
+    const pieceCode = chessboardState[r][c];
+    if (!pieceCode || pieceCode[1] !== currentTurn) continue;
+
+    for (const toSquare of squares) {
+      if (fromSquare !== toSquare && validateMove(fromSquare, toSquare)) {
+        legalMoves.push({ fromSquare, toSquare });
+      }
+    }
+  }
+
+  if (!legalMoves.length) return null;
+  return legalMoves[Math.floor(Math.random() * legalMoves.length)];
+}
+
+async function getMaiaClient() {
+  if (window.maia3LoadError) {
+    throw window.maia3LoadError;
+  }
+
+  if (!window.Maia3) {
+    await new Promise((resolve, reject) => {
+      window.addEventListener("maia3-ready", resolve, { once: true });
+      window.addEventListener("maia3-error", () => reject(new Error("Failed to load Maia3 module")), { once: true });
+    });
+  }
+
+  if (!maiaClient) {
+    maiaClient = new window.Maia3({ variant: "5m" });
+    await maiaClient.load();
+  } 
+
+  return maiaClient;
+}
+
+async function makeMaiaMove(elo = MAIA_ELO) {
+  if (maiaBusy) {
+    return;
+  }
+
+  clearHighlights();
+  selectedSquare = null;
+
+  maiaBusy = true;
+  try {
+    const maia = await getMaiaClient();
+    const prediction = await maia.predict({
+      fen: getFEN(),
+      selfElo: Math.trunc(Number(elo)),
+    });
+
+    const parsed = uciToMove(prediction?.bestMove);
+    let fromSquare = null;
+    let toSquare = null;
+
+    if (parsed) {
+      fromSquare = document.querySelector(`[data-row="${parsed.fromRow}"][data-col="${parsed.fromCol}"]`);
+      toSquare = document.querySelector(`[data-row="${parsed.toRow}"][data-col="${parsed.toCol}"]`);
+
+      if (!fromSquare || !toSquare || !validateMove(fromSquare, toSquare)) {
+        fromSquare = null;
+        toSquare = null;
+      }
+    }
+
+    if (!fromSquare || !toSquare) {
+      console.warn("Maia3 move generation failed. Fallbacking to random legal move.");
+      const fallback = findRandomLegalMove();
+      if (!fallback) return;
+      fromSquare = fallback.fromSquare;
+      toSquare = fallback.toSquare;
+    }
+ 
+    const fromRow = Number(fromSquare.getAttribute("data-row"));
+    const fromCol = Number(fromSquare.getAttribute("data-col"));
+    const toRow = Number(toSquare.getAttribute("data-row"));
+    const isPawnPromotion =
+      chessboardState[fromRow][fromCol].charAt(0) === "P" && (currentTurn === "w" ? toRow === 0 : toRow === 7);
+    const promotionChoice = isPawnPromotion ? parsed?.promotion || "Q" : null;
+    await movePiece(fromSquare, toSquare, promotionChoice);
+  } catch (err) {
+    console.warn("Maia3 move generation failed. Fallbacking to random legal move. The error is: ", err);
+    const fallback = findRandomLegalMove();
+    if (!fallback) return;
+    clearHighlights();
+    selectedSquare = null;
+    await movePiece(fallback.fromSquare, fallback.toSquare, "Q");
+  } finally {
+    maiaBusy = false;
+  }
 }
 
 function recordMoveAndHandleReps(SAN) {
