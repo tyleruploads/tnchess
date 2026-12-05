@@ -28,6 +28,7 @@ let blackCapturedPieces = [];
 let currentTurn = "w";
 
 let fullmoveNum = 1;
+let halfmoveClock = 0;
 
 let enPassantDestination = "";
 let enPassantCapture = "";
@@ -91,6 +92,9 @@ function startGame() {
     bK: true,
     bQ: true,
   };
+
+  fullmoveNum = 1;
+  halfmoveClock = 0;
 
   initHistory();
   moveList.innerHTML = "";
@@ -333,8 +337,7 @@ function getFEN() {
     ? ` ${getNotation(enPassantDestination.charAt(0), enPassantDestination.charAt(1))}`
     : " -";
 
-  // Halfmove clock not implemented yet; 0 as placeholder
-  FEN += " 0";
+  FEN += ` ${halfmoveClock}`;
 
   FEN += ` ${parseInt(fullmoveNum, 10)}`;
 
@@ -726,6 +729,12 @@ async function movePiece(fromSquare, toSquare) {
 
   const SAN = toSAN(fromSquare, fromPieceCode, toSquare, isCapture);
   const threefoldRepetition = recordMoveAndHandleReps(SAN);
+
+  if (toPieceCode || fromPieceType === "P") {
+    halfmoveClock = 0;
+  } else {
+    halfmoveClock++;
+  }
 
   document.querySelectorAll(".square.in-check").forEach((sq) => {
     sq.classList.remove("in-check");
