@@ -110,6 +110,9 @@ function startGame() {
   fullmoveNum = 1;
   halfmoveClock = 0;
 
+  enPassantDestination = "";
+  enPassantCapture = "";
+
   initHistory();
   moveList.innerHTML = "";
   currentTurn = "w";
