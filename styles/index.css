@@ -18,7 +18,7 @@
 
   --dot-inactive: #736051;
   --dot-active: #84cc16;
-  --dot-active-flow: rgba(132, 204, 22, 0.45);
+  --dot-active-glow: rgba(132, 204, 22, 0.45);
 
   --highlight-select: rgba(56, 189, 248, 0.4);
 
@@ -58,7 +58,7 @@ body {
 
 #turn-indicator {
   background-color: var(--text-main);
-  color: var(--background-color);
+  color: var(--bg-page);
   min-width: 111.534px;
   text-align: center;
 }
@@ -229,7 +229,7 @@ h1 {
     rgba(255, 0, 0, 0.85) 0%,
     rgba(220, 20, 20, 0.5) 55%,
     rgba(220, 20, 20, 0) 80%
-  ) !important;
+  );
 }
 
 .light-square {

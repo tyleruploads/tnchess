@@ -1,0 +1,67 @@
+import js from "@eslint/js";
+import css from "@eslint/css";
+import html from "@html-eslint/eslint-plugin";
+import eslintConfigPrettier from "eslint-config-prettier/flat";
+import globals from "globals";
+import { defineConfig } from "eslint/config";
+
+export default defineConfig([
+  { ignores: ["node_modules/**"] },
+  {
+    files: ["**/*.js"],
+    plugins: { js },
+    extends: ["js/recommended"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "script",
+      globals: globals.browser,
+    },
+    rules: {
+      "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+      "no-undef": "error",
+      "no-use-before-define": ["error", { functions: false }],
+      "no-template-curly-in-string": "error",
+      "no-unmodified-loop-condition": "error",
+      "no-unreachable-loop": "error",
+      "no-promise-executor-return": "error",
+      "array-callback-return": "error",
+      "consistent-return": "error",
+
+      eqeqeq: ["error", "always"],
+      "no-var": "error",
+      "prefer-const": "error",
+      "prefer-template": "error",
+      "no-eval": "error",
+      "no-implied-eval": "error",
+      "no-param-reassign": "error",
+      "no-shadow": "error",
+      "no-nested-ternary": "error",
+      "no-else-return": "error",
+      "default-case-last": "error",
+      "dot-notation": "error",
+      "no-console": "warn",
+    },
+  },
+  {
+    files: ["**/*.css"],
+    plugins: { css },
+    language: "css/css",
+    extends: ["css/recommended"],
+    rules: {
+      "css/use-baseline": "off",
+    },
+  },
+  {
+    files: ["**/*.html"],
+    plugins: { html },
+    language: "html/html",
+    extends: ["html/recommended"],
+    rules: {
+      "html/indent": ["error", 2],
+      "html/require-closing-tags": ["error", { selfClosing: "always" }],
+      "html/no-extra-spacing-tags": "off",
+      "html/use-baseline": "off",
+    },
+  },
+  eslintConfigPrettier,
+]);

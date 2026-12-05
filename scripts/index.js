@@ -10,25 +10,17 @@ const FENSpan = document.querySelector("#fen-text");
 const whiteInfoBar = document.querySelector(".player-info.white-player");
 const blackInfoBar = document.querySelector(".player-info.black-player");
 
-const whiteNetMaterialEl = document.querySelector(
-  ".player-info.white-player .net-material",
-);
-const blackNetMaterialEl = document.querySelector(
-  ".player-info.black-player .net-material",
-);
+const whiteNetMaterialEl = document.querySelector(".player-info.white-player .net-material");
+const blackNetMaterialEl = document.querySelector(".player-info.black-player .net-material");
 
-const whiteCapturedPiecesDiv = document.querySelector(
-  ".player-info.white-player .info-pieces-container",
-);
-const blackCapturedPiecesDiv = document.querySelector(
-  ".player-info.black-player .info-pieces-container",
-);
+const whiteCapturedPiecesDiv = document.querySelector(".player-info.white-player .info-pieces-container");
+const blackCapturedPiecesDiv = document.querySelector(".player-info.black-player .info-pieces-container");
 
 let squares = null;
 let selectedSquare = null;
 
 let chessboardState = null;
-let posHistory = new Map();
+const posHistory = new Map();
 
 let whiteCapturedPieces = [];
 let blackCapturedPieces = [];
@@ -74,9 +66,7 @@ viewFENButton.addEventListener("click", () => {
 });
 
 function posString() {
-  const boardStr = chessboardState
-    .map((row) => row.map((cell) => cell || ".").join(""))
-    .join("/");
+  const boardStr = chessboardState.map((row) => row.map((cell) => cell || ".").join("")).join("/");
   const castlingRightsStr = Object.values(castlingRights).map(Number).join("");
   return `${boardStr} ${currentTurn} ${castlingRightsStr}`;
 }
@@ -205,9 +195,9 @@ function drawBoard() {
         return;
       }
 
-      const row = square.getAttribute("data-row");
-      const col = square.getAttribute("data-col");
-      const pieceCode = chessboardState[row][col];
+      const clickedRow = square.getAttribute("data-row");
+      const clickedCol = square.getAttribute("data-col");
+      const pieceCode = chessboardState[clickedRow][clickedCol];
 
       if (pieceCode.charAt(1) !== currentTurn) return;
 
@@ -267,7 +257,7 @@ function drawMaterial() {
 
     pieces.sort((a, b) => PIECE_VALUES[a] - PIECE_VALUES[b]);
 
-    let pointsTarget = type === "dark-piece" ? "white" : "black";
+    const pointsTarget = type === "dark-piece" ? "white" : "black";
 
     points[pointsTarget] = getMaterialValue(pieces);
 
@@ -286,12 +276,8 @@ function drawMaterial() {
     useGrouping: false,
   });
 
-  whiteNetMaterialEl.textContent = formatter.format(
-    points["white"] - points["black"],
-  );
-  blackNetMaterialEl.textContent = formatter.format(
-    points["black"] - points["white"],
-  );
+  whiteNetMaterialEl.textContent = formatter.format(points.white - points.black);
+  blackNetMaterialEl.textContent = formatter.format(points.black - points.white);
 }
 
 function clearHighlights() {
@@ -305,12 +291,10 @@ function getFEN() {
   let FEN = "";
 
   for (let r = 0; r < 8; r++) {
-    let blankSquares = 0;
     for (let c = 0; c < 8; c++) {
       const pieceCode = chessboardState[r][c];
 
       if (pieceCode === "") {
-        blankSquares++;
         const lastChar = FEN.at(-1);
 
         if (lastChar >= "1" && lastChar <= "8") {
@@ -327,8 +311,7 @@ function getFEN() {
       const pieceType = pieceCode.charAt(0);
       const pieceColor = pieceCode.charAt(1);
 
-      const pieceTypeCased =
-        pieceColor === "w" ? pieceType.toUpperCase() : pieceType.toLowerCase();
+      const pieceTypeCased = pieceColor === "w" ? pieceType.toUpperCase() : pieceType.toLowerCase();
 
       FEN += pieceTypeCased;
 
@@ -338,7 +321,7 @@ function getFEN() {
 
   FEN += ` ${currentTurn}`;
 
-  let castlingString =
+  const castlingString =
     (castlingRights.wK ? "K" : "") +
       (castlingRights.wQ ? "Q" : "") +
       (castlingRights.bK ? "k" : "") +
@@ -367,6 +350,8 @@ function findKing(color) {
       }
     }
   }
+
+  return null;
 }
 
 function isBlocked(fromRow, fromCol, toRow, toCol) {
@@ -376,8 +361,7 @@ function isBlocked(fromRow, fromCol, toRow, toCol) {
 
   return Array.from(
     { length: steps - 1 },
-    (_, i) =>
-      chessboardState[fromRow + (i + 1) * rowStep][fromCol + (i + 1) * colStep],
+    (_, i) => chessboardState[fromRow + (i + 1) * rowStep][fromCol + (i + 1) * colStep],
   ).some(Boolean);
 }
 
@@ -417,15 +401,11 @@ function isCheckmate(defenderColor) {
     for (let pieceC = 0; pieceC < 8; pieceC++) {
       const piece = chessboardState[pieceR][pieceC];
       if (!piece || piece[1] !== defenderColor) continue;
-      const fromSquare = document.querySelector(
-        `[data-row="${pieceR}"][data-col="${pieceC}"]`,
-      );
+      const fromSquare = document.querySelector(`[data-row="${pieceR}"][data-col="${pieceC}"]`);
 
       for (let targetR = 0; targetR < 8; targetR++) {
         for (let targetC = 0; targetC < 8; targetC++) {
-          const toSquare = document.querySelector(
-            `[data-row="${targetR}"][data-col="${targetC}"]`,
-          );
+          const toSquare = document.querySelector(`[data-row="${targetR}"][data-col="${targetC}"]`);
           if (validateMove(fromSquare, toSquare)) return false;
         }
       }
@@ -442,15 +422,11 @@ function isStalemate() {
     for (let pieceC = 0; pieceC < 8; pieceC++) {
       const piece = chessboardState[pieceR][pieceC];
       if (!piece || piece[1] !== currentTurn) continue;
-      const fromSquare = document.querySelector(
-        `[data-row="${pieceR}"][data-col="${pieceC}"]`,
-      );
+      const fromSquare = document.querySelector(`[data-row="${pieceR}"][data-col="${pieceC}"]`);
 
       for (let targetR = 0; targetR < 8; targetR++) {
         for (let targetC = 0; targetC < 8; targetC++) {
-          const toSquare = document.querySelector(
-            `[data-row="${targetR}"][data-col="${targetC}"]`,
-          );
+          const toSquare = document.querySelector(`[data-row="${targetR}"][data-col="${targetC}"]`);
           if (validateMove(fromSquare, toSquare)) return false;
         }
       }
@@ -467,38 +443,29 @@ function canPieceAttack(fromRow, fromCol, toRow, toCol) {
   if (rowDiff === 0 && colDiff === 0) return false;
 
   const fromPiece = chessboardState[fromRow][fromCol];
-  const toPiece = chessboardState[toRow][toCol];
 
   const pieceType = fromPiece.charAt(0);
 
   switch (pieceType) {
     case "R":
-      return (
-        (rowDiff === 0 || colDiff === 0) &&
-        !isBlocked(fromRow, fromCol, toRow, toCol)
-      );
+      return (rowDiff === 0 || colDiff === 0) && !isBlocked(fromRow, fromCol, toRow, toCol);
     case "B":
-      return (
-        Math.abs(rowDiff) === Math.abs(colDiff) &&
-        !isBlocked(fromRow, fromCol, toRow, toCol)
-      );
+      return Math.abs(rowDiff) === Math.abs(colDiff) && !isBlocked(fromRow, fromCol, toRow, toCol);
     case "N":
       return (
-        (Math.abs(rowDiff) === 2 && Math.abs(colDiff) === 1) ||
-        (Math.abs(rowDiff) === 1 && Math.abs(colDiff) === 2)
+        (Math.abs(rowDiff) === 2 && Math.abs(colDiff) === 1) || (Math.abs(rowDiff) === 1 && Math.abs(colDiff) === 2)
       );
     case "Q":
       return (
-        (rowDiff === 0 ||
-          colDiff === 0 ||
-          Math.abs(rowDiff) === Math.abs(colDiff)) &&
+        (rowDiff === 0 || colDiff === 0 || Math.abs(rowDiff) === Math.abs(colDiff)) &&
         !isBlocked(fromRow, fromCol, toRow, toCol)
       );
     case "K":
       return Math.abs(rowDiff) <= 1 && Math.abs(colDiff) <= 1;
-    case "P":
+    case "P": {
       const dir = fromPiece.endsWith("w") ? -1 : 1;
       return Math.abs(colDiff) === 1 && rowDiff === dir;
+    }
     default:
       return false;
   }
@@ -532,7 +499,7 @@ function validateMove(fromSquare, toSquare) {
     }
   }
 
-  let moveLooksValid = false;
+  let moveLooksValid;
 
   if (pieceType === "P") {
     const dir = fromPiece.endsWith("w") ? -1 : 1;
@@ -541,9 +508,7 @@ function validateMove(fromSquare, toSquare) {
     const isForward =
       cDiff === 0 &&
       (rDiff === dir ||
-        (rDiff === dir * 2 &&
-          fromRow === (dir === -1 ? 6 : 1) &&
-          !isBlocked(fromRow, fromCol, toRow, toCol)));
+        (rDiff === dir * 2 && fromRow === (dir === -1 ? 6 : 1) && !isBlocked(fromRow, fromCol, toRow, toCol)));
     const isDiagonal = cDiff === 1 && rDiff === dir && toPiece !== "";
 
     const isEnPassant = enPassantDestination === `${toRow}${toCol}`;
@@ -551,8 +516,7 @@ function validateMove(fromSquare, toSquare) {
     moveLooksValid = (isForward && toPiece === "") || isDiagonal || isEnPassant;
   } else if (pieceType === "K") {
     moveLooksValid =
-      canPieceAttack(fromRow, fromCol, toRow, toCol) ||
-      isValidCastle(fromRow, fromCol, toRow, toCol, fromColor);
+      canPieceAttack(fromRow, fromCol, toRow, toCol) || isValidCastle(fromRow, fromCol, toRow, toCol, fromColor);
   } else {
     moveLooksValid = canPieceAttack(fromRow, fromCol, toRow, toCol);
   }
@@ -694,18 +658,15 @@ async function movePiece(fromSquare, toSquare) {
     applyCastle(fromRow, fromCol, toRow, toCol);
     enPassantCapture = "";
     enPassantDestination = "";
-  } else if (
-    fromPieceType === "P" &&
-    (fromPieceColor === "w" ? toRow === 0 : toRow === 7)
-  ) {
-    const promotionPieceCode = `${await getPromotionChoice()}${fromPieceColor}`;
+  } else if (fromPieceType === "P" && (fromPieceColor === "w" ? toRow === 0 : toRow === 7)) {
+    const promotionChoice = await getPromotionChoice();
+    const promotionPieceCode = `${promotionChoice}${fromPieceColor}`;
 
     if (toPieceCode) {
       const toPieceType = toPieceCode.charAt(0);
       const toPieceColor = toPieceCode.charAt(1);
 
-      const capturedPieces =
-        toPieceColor === "w" ? blackCapturedPieces : whiteCapturedPieces;
+      const capturedPieces = toPieceColor === "w" ? blackCapturedPieces : whiteCapturedPieces;
 
       capturedPieces.push(toPieceType);
     }
@@ -722,19 +683,14 @@ async function movePiece(fromSquare, toSquare) {
 
     chessboardState[toRow][toCol] = chessboardState[fromRow][fromCol];
     chessboardState[fromRow][fromCol] = "";
-  } else if (
-    fromPieceType === "P" &&
-    `${toRow}${toCol}` === enPassantDestination
-  ) {
-    const capturedPieces =
-      currentTurn === "w" ? blackCapturedPieces : whiteCapturedPieces;
+  } else if (fromPieceType === "P" && `${toRow}${toCol}` === enPassantDestination) {
+    const capturedPieces = currentTurn === "w" ? blackCapturedPieces : whiteCapturedPieces;
 
     capturedPieces.push("P");
 
     chessboardState[toRow][toCol] = chessboardState[fromRow][fromCol];
     chessboardState[fromRow][fromCol] = "";
-    chessboardState[enPassantCapture.charAt(0)][enPassantCapture.charAt(1)] =
-      "";
+    chessboardState[enPassantCapture.charAt(0)][enPassantCapture.charAt(1)] = "";
 
     enPassantCapture = "";
     enPassantDestination = "";
@@ -743,8 +699,7 @@ async function movePiece(fromSquare, toSquare) {
       const toPieceType = toPieceCode.charAt(0);
       const toPieceColor = toPieceCode.charAt(1);
 
-      const capturedPieces =
-        toPieceColor === "w" ? blackCapturedPieces : whiteCapturedPieces;
+      const capturedPieces = toPieceColor === "w" ? blackCapturedPieces : whiteCapturedPieces;
 
       capturedPieces.push(toPieceType);
     }
@@ -780,19 +735,14 @@ async function movePiece(fromSquare, toSquare) {
   const attackerColor = currentTurn === "w" ? "b" : "w";
 
   if (kingPos && isSquareAttacked(kingPos.row, kingPos.col, attackerColor)) {
-    const kingSquare = document.querySelector(
-      `[data-row="${kingPos.row}"][data-col="${kingPos.col}"]`,
-    );
+    const kingSquare = document.querySelector(`[data-row="${kingPos.row}"][data-col="${kingPos.col}"]`);
     if (kingSquare) {
       kingSquare.classList.add("in-check");
     }
   }
 
   if (isCheckmate(currentTurn)) {
-    showEndDialog(
-      "Checkmate!",
-      `${attackerColor == "w" ? "White" : "Black"} wins!`,
-    );
+    showEndDialog("Checkmate!", `${attackerColor === "w" ? "White" : "Black"} wins!`);
 
     whiteInfoBar.classList.remove("active");
     blackInfoBar.classList.remove("active");
@@ -860,20 +810,13 @@ function addToMoveTable(SAN) {
 }
 
 function toSAN(fromSquare, fromPieceCode, toSquare, isCapture) {
-  const fromRow = fromSquare.getAttribute("data-row");
-  const fromCol = fromSquare.getAttribute("data-col");
   const fromSquareCode = fromSquare.getAttribute("data-notation");
-
-  const toRow = toSquare.getAttribute("data-row");
-  const toCol = toSquare.getAttribute("data-col");
   const toSquareCode = toSquare.getAttribute("data-notation");
 
   const pieceType = fromPieceCode[0];
-  const prefix =
-    pieceType === "P" ? (isCapture ? fromSquareCode[0] : "") : pieceType;
+  const prefix = pieceType === "P" ? (isCapture && fromSquareCode[0]) || "" : pieceType;
   const captureSign = isCapture ? "x" : "";
-  const suffix =
-    (isCheckmate(currentTurn) && "#") || (isCheck(currentTurn) && "+") || "";
+  const suffix = (isCheckmate(currentTurn) && "#") || (isCheck(currentTurn) && "+") || "";
   return prefix + captureSign + toSquareCode + suffix;
 }
 
