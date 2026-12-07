@@ -4,6 +4,13 @@ const gameTypeButton = document.getElementById("gameTypeButton");
 const moveList = document.getElementById("moves");
 const turnIndicator = document.querySelector("#turn-indicator > span");
 
+const maiaEloSlider = document.getElementById("maia-elo-slider");
+const maiaTemperatureSlider = document.getElementById("maia-temperature-slider");
+const maiaTopPSlider = document.getElementById("maia-topP-slider");
+const maiaEloOut = document.getElementById("maia-elo-out");
+const maiaTemperatureOut = document.getElementById("maia-temperature-out");
+const maiaTopPOut = document.getElementById("maia-topP-out");
+
 const viewFENButton = document.querySelector("#FEN-button");
 const FENDialog = document.querySelector("#fen-dialog");
 const FENSpan = document.querySelector("#fen-text");
@@ -17,7 +24,9 @@ const blackNetMaterialEl = document.querySelector(".player-info.black-player .ne
 const whiteCapturedPiecesDiv = document.querySelector(".player-info.white-player .info-pieces-container");
 const blackCapturedPiecesDiv = document.querySelector(".player-info.black-player .info-pieces-container");
 
-const MAIA_ELO = 1000;
+let MAIA_ELO = 1000;
+let MAIA_TEMPERATURE = 1.0;
+let MAIA_TOP_P = 0.9;
 
 let maiaClient = null;
 let maiaBusy = false;
@@ -79,6 +88,40 @@ gameTypeButton.addEventListener("click", () => {
   gameTypeButton.textContent = gameType === "OTB" ? "Play AI" : "Play OTB";
   startGame();
 });
+
+maiaEloSlider.addEventListener("input", () => {
+  MAIA_ELO = Number(maiaEloSlider.value);
+  maiaEloOut.textContent = MAIA_ELO;
+  localStorage.setItem("maia3-elo", MAIA_ELO);
+});
+
+maiaTemperatureSlider.addEventListener("input", () => {
+  MAIA_TEMPERATURE = Number(maiaTemperatureSlider.value);
+  maiaTemperatureOut.textContent = MAIA_TEMPERATURE.toFixed(1);
+  localStorage.setItem("maia3-temperature", MAIA_TEMPERATURE);
+});
+
+maiaTopPSlider.addEventListener("input", () => {
+  MAIA_TOP_P = Number(maiaTopPSlider.value);
+  maiaTopPOut.textContent = MAIA_TOP_P.toFixed(1);
+  localStorage.setItem("maia3-top-p", MAIA_TOP_P);
+});
+
+document.addEventListener("DOMContentLoaded", setSettings);
+
+function setSettings() {
+  MAIA_ELO = localStorage.getItem("maia3-elo") ?? maiaEloSlider.defaultValue;
+  MAIA_TEMPERATURE = localStorage.getItem("maia3-temperature") ?? maiaTemperatureSlider.defaultValue;
+  MAIA_TOP_P = localStorage.getItem("maia3-top-p") ?? maiaTopPSlider.defaultValue;
+
+  maiaEloSlider.value = MAIA_ELO;
+  maiaTemperatureSlider.value = MAIA_TEMPERATURE;
+  maiaTopPSlider.value = MAIA_TOP_P;
+
+  maiaEloOut.textContent = MAIA_ELO;
+  maiaTemperatureOut.textContent = MAIA_TEMPERATURE;
+  maiaTopPOut.textContent = MAIA_TOP_P;
+}
 
 function posString() {
   const boardStr = chessboardState.map((row) => row.map((cell) => cell || ".").join("")).join("/");
@@ -871,7 +914,7 @@ async function getMaiaClient() {
   if (!maiaClient) {
     maiaClient = new window.Maia3({ variant: "5m" });
     await maiaClient.load();
-  } 
+  }
 
   return maiaClient;
 }
@@ -890,6 +933,8 @@ async function makeMaiaMove(elo = MAIA_ELO) {
     const prediction = await maia.predict({
       fen: getFEN(),
       selfElo: Math.trunc(Number(elo)),
+      temperature: MAIA_TEMPERATURE,
+      topP: MAIA_TOP_P,
     });
 
     const parsed = uciToMove(prediction?.bestMove);
@@ -913,7 +958,7 @@ async function makeMaiaMove(elo = MAIA_ELO) {
       fromSquare = fallback.fromSquare;
       toSquare = fallback.toSquare;
     }
- 
+
     const fromRow = Number(fromSquare.getAttribute("data-row"));
     const fromCol = Number(fromSquare.getAttribute("data-col"));
     const toRow = Number(toSquare.getAttribute("data-row"));
