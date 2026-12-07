@@ -181,7 +181,7 @@ async function As(t = {}) {
       e.instantiateWasm(h, (v, A) => {
         m(a(v, A));
       });
-    }) : o ? a(new WebAssembly.Instance(b, G()), b) : (ne ??= e.locateFile ? e.locateFile ? e.locateFile("ort-wasm-simd-threaded.jsep.wasm", f) : f + "ort-wasm-simd-threaded.jsep.wasm" : new URL("ort-wasm-simd-threaded.jsep.wasm", import.meta.url).href, l = await (async function(m) {
+    }) : o ? a(new WebAssembly.Instance(b, G()), b) : (ne ??= e.locateFile ? e.locateFile ? e.locateFile("ort-wasm-simd-threaded.wasm", f) : f + "ort-wasm-simd-threaded.wasm" : new URL("ort-wasm-simd-threaded.wasm", import.meta.url).href, l = await (async function(m) {
       var v = ne;
       if (!g && !B(v)) try {
         var A = fetch(v, { credentials: "same-origin" });
@@ -2420,7 +2420,7 @@ var init_ort_bundle_min = __esm({
         else throw new Error("cannot determine the script source URL.");
         if (o) return [void 0, Ps];
         {
-          let i = "ort-wasm-simd-threaded.jsep.mjs", u = t ?? nh(i, e), s = r && u && !uo(u, e), d = s ? await Bs(u) : u ?? oh(i, e);
+          let i = "ort-wasm-simd-threaded.mjs", u = t ?? nh(i, e), s = r && u && !uo(u, e), d = s ? await Bs(u) : u ?? oh(i, e);
           return [s ? d : void 0, await ih(d)];
         }
       };
@@ -10128,7 +10128,7 @@ ${s}`, c = n.createShaderModule({ code: d, label: e.name });
               try {
                 Fe = n, Fe.onerror = (i) => e(i), Fe.onmessage = Pb, Ko = [t, e];
                 let o = { type: "init-wasm", in: ve };
-                !o.in.wasm.wasmPaths && (r || lo) && (o.in.wasm.wasmPaths = { wasm: new URL("ort-wasm-simd-threaded.jsep.wasm", import.meta.url).href }), Fe.postMessage(o), In = r;
+                !o.in.wasm.wasmPaths && (r || lo) && (o.in.wasm.wasmPaths = { wasm: new URL("ort-wasm-simd-threaded.wasm", import.meta.url).href }), Fe.postMessage(o), In = r;
               } catch (o) {
                 e(o);
               }

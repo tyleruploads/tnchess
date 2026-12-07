@@ -902,6 +902,7 @@ async function getMaiaClient() {
     maiaClient = new window.Maia3({
       url: "/scripts/models/maia3_5m.onnx",
       wasmPaths: "/scripts/ort/",
+      executionProviders: ["wasm"],
     });
     await maiaClient.load();
   }
