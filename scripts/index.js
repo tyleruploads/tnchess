@@ -201,10 +201,6 @@ function getPieceColorClass(pieceCode) {
   return pieceColor === "w" ? "light-piece" : "dark-piece";
 }
 
-function getMaterialValue(pieces) {
-  return pieces.reduce((total, piece) => total + (PIECE_VALUES[piece] ?? 0), 0);
-}
-
 function drawBoard() {
   chessboardDiv.replaceChildren();
   for (let i = 0; i < 64; ++i) {
@@ -300,15 +296,29 @@ function drawPieces() {
   }
 }
 
+function getTotalPoints(color) {
+  let points = 0;
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const piece = chessboardState[r][c];
+      if (!piece || piece.charAt(1) !== color) continue;
+      points += PIECE_VALUES[piece.charAt(0)] ?? 0;
+    }
+  }
+  return points;
+}
+
 function drawMaterial() {
   const groups = [
     {
       type: "dark-piece",
+      color: "w",
       pieces: whiteCapturedPieces,
       container: whiteCapturedPiecesDiv,
     },
     {
       type: "light-piece",
+      color: "b",
       pieces: blackCapturedPieces,
       container: blackCapturedPiecesDiv,
     },
@@ -319,7 +329,7 @@ function drawMaterial() {
     black: 0,
   };
 
-  for (const { type, pieces, container } of groups) {
+  for (const { type, color, pieces, container } of groups) {
     container.replaceChildren();
     if (pieces === null) continue;
 
@@ -327,7 +337,7 @@ function drawMaterial() {
 
     const pointsTarget = type === "dark-piece" ? "white" : "black";
 
-    points[pointsTarget] = getMaterialValue(pieces);
+    points[pointsTarget] = getTotalPoints(color);
 
     for (const pieceType of pieces) {
       const pieceEl = document.createElement("span");
