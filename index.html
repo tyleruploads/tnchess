@@ -118,7 +118,7 @@
 
     <script type="module">
       try {
-        const { Maia3 } = await import("https://cdn.jsdelivr.net/npm/maia3-js@0.2.0/web/+esm");
+        const { Maia3 } = await import("/scripts/maia3.js");
         window.Maia3 = Maia3;
         window.dispatchEvent(new Event("maia3-ready"));
       } catch (err) {

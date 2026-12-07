@@ -899,7 +899,10 @@ async function getMaiaClient() {
   }
 
   if (!maiaClient) {
-    maiaClient = new window.Maia3({ variant: "5m" });
+    maiaClient = new window.Maia3({
+      url: "/scripts/models/maia3_5m.onnx",
+      wasmPaths: "/scripts/ort/",
+    });
     await maiaClient.load();
   }
 
