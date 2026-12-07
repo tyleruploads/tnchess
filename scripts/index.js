@@ -54,15 +54,6 @@ document.addEventListener("DOMContentLoaded", startGame);
 
 newGameButton.addEventListener("click", startGame);
 
-const PIECE_SYMBOLS = {
-  K: "\u265A\uFE0E",
-  Q: "\u265B\uFE0E",
-  R: "\u265C\uFE0E",
-  B: "\u265D\uFE0E",
-  N: "\u265E\uFE0E",
-  P: "\u265F\uFE0E",
-};
-
 const PIECE_VALUES = {
   P: 1,
   N: 3,
@@ -181,16 +172,6 @@ function getNotation(row, col) {
   return `${files[col]}${8 - row}`;
 }
 
-function getPieceSymbol(pieceCode) {
-  const pieceType = pieceCode.charAt(0);
-
-  if (pieceType === "") {
-    return "\u00A0";
-  }
-
-  return PIECE_SYMBOLS[pieceType];
-}
-
 function getPieceColorClass(pieceCode) {
   const pieceColor = pieceCode.charAt(1);
 
@@ -267,11 +248,24 @@ function drawBoard() {
 
       clearHighlights();
       selectedSquare = square;
-      piece.classList.add("selected");
+      square.classList.add("selected");
     });
 
     chessboardDiv.appendChild(square);
   }
+}
+
+function getPieceHTML(pieceCode) {
+  const pieceColorClass = getPieceColorClass(pieceCode);
+  return `<img src="assets/pieces/${pieceCode}.svg" class="piece ${pieceColorClass}" draggable="false" />`;
+}
+
+function drawPiece(square, pieceCode) {
+  square.innerHTML = getPieceHTML(pieceCode);
+}
+
+function insertPiece(square, pieceCode) {
+  square.insertAdjacentHTML("beforeend", getPieceHTML(pieceCode));
 }
 
 function drawPieces() {
@@ -279,20 +273,13 @@ function drawPieces() {
     const row = square.getAttribute("data-row");
     const col = square.getAttribute("data-col");
     const pieceCode = chessboardState[row][col];
-    const pieceSymbol = getPieceSymbol(pieceCode);
-    const pieceColorClass = getPieceColorClass(pieceCode);
 
     if (pieceCode === "") {
       square.replaceChildren();
       continue;
     }
 
-    const pieceElement = document.createElement("span");
-
-    pieceElement.classList.add("piece", pieceColorClass);
-    pieceElement.textContent = pieceSymbol;
-
-    square.replaceChildren(pieceElement);
+    drawPiece(square, pieceCode);
   }
 }
 
@@ -340,12 +327,7 @@ function drawMaterial() {
     points[pointsTarget] = getTotalPoints(color);
 
     for (const pieceType of pieces) {
-      const pieceEl = document.createElement("span");
-
-      pieceEl.classList.add("captured-piece", type);
-      pieceEl.textContent = PIECE_SYMBOLS[pieceType];
-
-      container.appendChild(pieceEl);
+      insertPiece(container, `${pieceType}${color}`);
     }
   }
 
@@ -360,8 +342,7 @@ function drawMaterial() {
 
 function clearHighlights() {
   squares.forEach((sq) => {
-    const piece = sq.querySelector(".piece");
-    if (piece) piece.classList.remove("selected");
+    sq.classList.remove("selected");
   });
 }
 
@@ -697,7 +678,6 @@ function getPromotionChoice() {
 
       buttons.forEach((btn) => {
         btn.removeEventListener("click", onButtonClick);
-        btn.querySelector("span").className = "";
       });
       dialog.close();
 
@@ -708,11 +688,8 @@ function getPromotionChoice() {
     buttons.forEach((btn) => {
       btn.addEventListener("click", onButtonClick);
 
-      const span = btn.querySelector("span");
-      span.className = "";
-
-      const colorClass = currentTurn === "w" ? "light-piece" : "dark-piece";
-      span.classList.add("promotion-piece-option", colorClass);
+      drawPiece(btn, `${btn.getAttribute("data-piece")}${currentTurn}`);
+      btn.querySelector("img").classList.add("promotion-piece-option");
     });
   });
 }
