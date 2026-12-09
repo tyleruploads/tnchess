@@ -1,4 +1,5 @@
 import js from "@eslint/js";
+import unicorn from "eslint-plugin-unicorn";
 import css from "@eslint/css";
 import html from "@html-eslint/eslint-plugin";
 import eslintConfigPrettier from "eslint-config-prettier/flat";
@@ -9,14 +10,15 @@ export default defineConfig([
   { ignores: ["node_modules/**", "scripts/maia3.js", "scripts/ort/**"] },
   {
     files: ["**/*.js"],
-    plugins: { js },
+    plugins: { js, unicorn },
     extends: ["js/recommended"],
     languageOptions: {
       ecmaVersion: "latest",
-      sourceType: "script",
+      sourceType: "module",
       globals: globals.browser,
     },
     rules: {
+      "unicorn/no-invalid-argument-count": "error",
       "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
       "no-undef": "error",
       "no-use-before-define": ["error", { functions: false }],
