@@ -451,7 +451,7 @@ export async function movePiece(state, fromSquare, toSquare, aiPromotion = null)
 
   if (state.gameType === "AI" && state.currentTurn === "b") {
     await new Promise((resolve) => {
-      requestAnimationFrame(() => requestAnimationFrame(resolve));
+      requestAnimationFrame(() => setTimeout(resolve, 100));
     });
     await makeMaiaMove(state);
   }
