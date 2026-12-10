@@ -34,7 +34,7 @@ export function drawBoard(state) {
       if (!state.selectedSquare && !piece) return;
 
       if (square === state.selectedSquare) {
-        clearHighlights(state.squares);
+        clearHighlightedSquares(state.squares);
         state.selectedSquare = null;
         return;
       }
@@ -48,7 +48,10 @@ export function drawBoard(state) {
 
         if (validateMove(state, state.selectedSquare, square)) {
           movePiece(state, state.selectedSquare, square);
-          clearHighlights(state.squares);
+          clearHighlightedSquares(state.squares);
+          clearHighlightedMoves(state.squares);
+          square.classList.add("highlighted");
+          state.selectedSquare.classList.add("highlighted");
           state.selectedSquare = null;
           return;
         }
@@ -59,7 +62,7 @@ export function drawBoard(state) {
           const toPieceCode = state.chessboardState[toRow][toCol];
 
           if (toPieceCode.charAt(1) === state.currentTurn) {
-            clearHighlights(state.squares);
+            clearHighlightedSquares(state.squares);
             state.selectedSquare = square;
             square.querySelector(".piece").classList.add("selected");
           }
@@ -73,7 +76,7 @@ export function drawBoard(state) {
 
       if (pieceCode.charAt(1) !== state.currentTurn) return;
 
-      clearHighlights(state.squares);
+      clearHighlightedSquares(state.squares);
       state.selectedSquare = square;
       square.classList.add("selected");
     });
@@ -150,9 +153,15 @@ export function drawMaterial(state) {
   blackNetMaterialEl.textContent = formatter.format(points.black - points.white);
 }
 
-export function clearHighlights(squares) {
+export function clearHighlightedSquares(squares) {
   squares.forEach((sq) => {
     sq.classList.remove("selected");
+  });
+}
+
+export function clearHighlightedMoves(squares) {
+  squares.forEach((sq) => {
+    sq.classList.remove("highlighted");
   });
 }
 

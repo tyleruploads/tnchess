@@ -1,5 +1,5 @@
 import { validateMove, movePiece } from "./chess.js";
-import { clearHighlights } from "./ui.js";
+import { clearHighlightedSquares, clearHighlightedMoves } from "./ui.js";
 import { getFEN } from "./utils.js";
 
 function findRandomLegalMove(state) {
@@ -68,7 +68,7 @@ export async function makeMaiaMove(state) {
     return;
   }
 
-  clearHighlights(state.squares);
+  clearHighlightedSquares(state.squares);
   state.selectedSquare = null;
 
   state.maiaBusy = true;
@@ -111,13 +111,19 @@ export async function makeMaiaMove(state) {
       (state.currentTurn === "w" ? toRow === 0 : toRow === 7);
     const promotionChoice = isPawnPromotion ? parsed?.promotion || "Q" : null;
     await movePiece(state, fromSquare, toSquare, promotionChoice);
+    clearHighlightedMoves(state.squares);
+    fromSquare.classList.add("highlighted");
+    toSquare.classList.add("highlighted");
   } catch (err) {
     console.warn("Maia3 move generation failed. Fallbacking to random legal move. The error is: ", err);
     const fallback = findRandomLegalMove(state);
     if (!fallback) return;
-    clearHighlights(state.squares);
+    clearHighlightedSquares(state.squares);
+    clearHighlightedMoves(state.squares);
     state.selectedSquare = null;
     await movePiece(state, fallback.fromSquare, fallback.toSquare, "Q");
+    fallback.fromSquare.classList.add("highlighted");
+    fallback.toSquare.classList.add("highlighted");
   } finally {
     state.maiaBusy = false;
   }

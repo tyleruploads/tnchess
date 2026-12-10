@@ -6,6 +6,7 @@
 
   --square-light: #f0d9b5;
   --square-dark: #b58863;
+  --square-highlighted: #cdd26a;
 
   --piece-light: #ffffff;
   --piece-dark: #262320;
@@ -259,6 +260,11 @@ h1 {
 .square.selected {
   background-color: #93c5fd;
   box-shadow: inset 0 0 0 3px var(--highlight-select);
+}
+
+.square.highlighted:not(.selected) {
+  box-shadow: inset 0 0 0 3px var(--highlight-select);
+  background: var(--square-highlighted);
 }
 
 .light-piece,
