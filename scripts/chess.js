@@ -1,4 +1,4 @@
-import { drawPiece, drawPieces, drawMaterial, showEndDialog } from "./ui.js";
+import { drawPiece, drawPieces, drawMaterial, showEndDialog, clearHighlightedMoves } from "./ui.js";
 import { getNotation, toSAN, recordMoveAndHandleReps } from "./utils.js";
 import { makeMaiaMove } from "./aiOpponent.js";
 
@@ -372,6 +372,7 @@ export async function movePiece(state, fromSquare, toSquare, aiPromotion = null)
 
   updateCastlingRights(state, fromSquareNotation, toSquareNotation);
 
+  clearHighlightedMoves(state.squares);
   drawPieces(state);
   drawMaterial(state);
 

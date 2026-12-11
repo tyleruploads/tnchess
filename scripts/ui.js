@@ -34,8 +34,9 @@ export function drawBoard(state) {
       if (!state.selectedSquare && !piece) return;
 
       if (square === state.selectedSquare) {
-        clearHighlightedSquares(state.squares);
+        clearHighlights(state.squares);
         state.selectedSquare = null;
+        clearHighlightedMoves(state.squares);
         return;
       }
 
@@ -48,7 +49,8 @@ export function drawBoard(state) {
 
         if (validateMove(state, state.selectedSquare, square)) {
           movePiece(state, state.selectedSquare, square);
-          clearHighlightedSquares(state.squares);
+          clearHighlights(state.squares);
+          clearHighlightedLastMoves(state.squares);
           clearHighlightedMoves(state.squares);
           square.classList.add("highlighted");
           state.selectedSquare.classList.add("highlighted");
@@ -62,9 +64,11 @@ export function drawBoard(state) {
           const toPieceCode = state.chessboardState[toRow][toCol];
 
           if (toPieceCode.charAt(1) === state.currentTurn) {
-            clearHighlightedSquares(state.squares);
+            clearHighlights(state.squares);
+            clearHighlightedMoves(state.squares);
             state.selectedSquare = square;
-            square.querySelector(".piece").classList.add("selected");
+            square.classList.add("selected");
+            drawMoves(state, square);
           }
         }
         return;
@@ -76,9 +80,11 @@ export function drawBoard(state) {
 
       if (pieceCode.charAt(1) !== state.currentTurn) return;
 
-      clearHighlightedSquares(state.squares);
+      clearHighlights(state.squares);
+      clearHighlightedMoves(state.squares);
       state.selectedSquare = square;
       square.classList.add("selected");
+      drawMoves(state, square);
     });
 
     state.chessboardDiv.appendChild(square);
@@ -153,15 +159,47 @@ export function drawMaterial(state) {
   blackNetMaterialEl.textContent = formatter.format(points.black - points.white);
 }
 
-export function clearHighlightedSquares(squares) {
+export function drawMoves(state, fromSquare) {
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const toPiece = state.chessboardState[r][c];
+      if (toPiece && toPiece.charAt(1) === state.currentTurn) {
+        continue;
+      }
+
+      const toSquare = document.querySelector(`[data-row="${r}"][data-col="${c}"]`);
+      if (!validateMove(state, fromSquare, toSquare)) {
+        continue;
+      }
+
+      const fromCol = Number(fromSquare.getAttribute("data-col"));
+      const fromPiece = state.chessboardState[Number(fromSquare.getAttribute("data-row"))][fromCol];
+      const isEnPassant = fromPiece && fromPiece.charAt(0) === "P" && fromCol !== c && !toPiece;
+
+      if (toPiece || isEnPassant) {
+        toSquare.classList.add("valid-capture");
+      } else {
+        toSquare.classList.add("valid-move");
+      }
+    }
+  }
+}
+
+export function clearHighlights(squares) {
   squares.forEach((sq) => {
     sq.classList.remove("selected");
   });
 }
 
-export function clearHighlightedMoves(squares) {
+export function clearHighlightedLastMoves(squares) {
   squares.forEach((sq) => {
     sq.classList.remove("highlighted");
+  });
+}
+
+export function clearHighlightedMoves(squares) {
+  squares.forEach((sq) => {
+    sq.classList.remove("valid-move", "valid-capture");
   });
 }
 
