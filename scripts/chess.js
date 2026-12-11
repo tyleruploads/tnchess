@@ -174,7 +174,8 @@ export function validateMove(state, fromSquare, toSquare) {
           !isBlocked(state.chessboardState, fromRow, fromCol, toRow, toCol)));
     const isDiagonal = cDiff === 1 && rDiff === dir && toPiece !== "";
 
-    const isEnPassant = state.enPassantDestination === `${toRow}${toCol}`;
+    const isEnPassant =
+      cDiff === 1 && rDiff === dir && toPiece === "" && state.enPassantDestination === `${toRow}${toCol}`;
 
     moveLooksValid = (isForward && toPiece === "") || isDiagonal || isEnPassant;
   } else if (pieceType === "K") {
