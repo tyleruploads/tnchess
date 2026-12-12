@@ -111,13 +111,23 @@ export function recordMoveAndHandleReps(state, SAN) {
   return count >= 3;
 }
 
-export function toSAN(state, fromSquare, fromPieceCode, toSquare, isCapture) {
+export function toSAN(state, fromSquare, fromPieceCode, toSquare, isCapture, isCastle = false) {
   const fromSquareCode = fromSquare.getAttribute("data-notation");
   const toSquareCode = toSquare.getAttribute("data-notation");
+
+  const fromCol = Number(fromSquare.getAttribute("data-col"));
+  const toCol = Number(toSquare.getAttribute("data-col"));
 
   const pieceType = fromPieceCode[0];
   const prefix = pieceType === "P" ? (isCapture && fromSquareCode[0]) || "" : pieceType;
   const captureSign = isCapture ? "x" : "";
   const suffix = (isCheckmate(state, state.currentTurn) && "#") || (isCheck(state, state.currentTurn) && "+") || "";
+
+  if (isCastle) {
+    const isKingside = Number(toCol) > Number(fromCol);
+
+    return (isKingside ? "O-O" : "O-O-O") + suffix;
+  }
+
   return prefix + captureSign + toSquareCode + suffix;
 }
