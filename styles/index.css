@@ -445,6 +445,10 @@ dialog button {
   content: "No moves yet!";
 }
 
+.move {
+  white-space: nowrap;
+}
+
 .move:nth-child(odd) {
   counter-increment: move-number;
   grid-column: 2;
