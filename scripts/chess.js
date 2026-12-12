@@ -1,5 +1,5 @@
 import { drawPiece, drawPieces, drawMaterial, showEndDialog, clearHighlightedMoves } from "./ui.js";
-import { getNotation, toSAN, recordMoveAndHandleReps } from "./utils.js";
+import { getNotation, getFEN, toSAN, recordMoveAndHandleReps } from "./utils.js";
 import { makeMaiaMove } from "./aiOpponent.js";
 
 function findKing(chessboardState, color) {
@@ -389,6 +389,7 @@ export async function movePiece(state, fromSquare, toSquare, aiPromotion = null)
 
   state.currentTurn = state.currentTurn === "w" ? "b" : "w";
 
+  state.fenHistory.push(getFEN(state));
   const threefoldRepetition = recordMoveAndHandleReps(state, SAN);
 
   if (toPieceCode || fromPieceType === "P") {

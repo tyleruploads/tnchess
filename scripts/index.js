@@ -32,6 +32,7 @@ const state = {
   enPassantDestination: "",
   enPassantCapture: "",
   posHistory: new Map(),
+  fenHistory: [],
   whiteCapturedPieces: [],
   blackCapturedPieces: [],
   gameType: "OTB",
@@ -126,6 +127,8 @@ function startGame() {
   state.selectedSquare = null;
 
   state.currentTurn = "w";
+
+  state.fenHistory = [];
   initHistory();
   moveList.innerHTML = "";
   state.whiteCapturedPieces = [];

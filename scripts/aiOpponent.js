@@ -76,6 +76,7 @@ export async function makeMaiaMove(state) {
     const maia = await getMaiaClient(state);
     const prediction = await maia.predict({
       fen: getFEN(state),
+      priorFens: state.fenHistory.slice(0, -1).slice(-8),
       selfElo: Math.trunc(Number(state.MAIA_ELO)),
       temperature: state.MAIA_TEMPERATURE,
       topP: state.MAIA_TOP_P,
