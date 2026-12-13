@@ -59,7 +59,7 @@ app.post('/maiaPredict', async (req: Request, res: Response) => {
     return;
   }
 
-  if (priorFens !== undefined && (!Array.isArray(priorFens) || !priorFens.every((item) => typeof item === 'string'))) {
+  if (priorFens !== undefined && (!Array.isArray(priorFens) || !priorFens.every((item: unknown) => typeof item === 'string'))) {
     res.status(400).json({ error: 'priorFens must be an array of FEN strings' });
     return;
   }
