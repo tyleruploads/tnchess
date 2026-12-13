@@ -1,9 +1,29 @@
 import express from 'express'
 import type { Request, Response } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { Maia3 } from 'maia3-js';
 
 const app = express();
 const PORT = 3000;
+
+app.set('trust proxy', 1);
+
+const shortLimiter = rateLimit({
+  windowMs: 10 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'No more than 20 requests can be made per 10 seconds. Please try again in a few seconds.' },
+});
+
+const longLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 1000,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'No more than 1000 requests can be made per 15 minutes. Please try again later.' },
+});
+app.use(shortLimiter, longLimiter);
 
 app.use(express.json({ limit: '50kb' }));  // To parse incoming JSON payloads
 
