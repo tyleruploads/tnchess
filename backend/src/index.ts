@@ -1,12 +1,26 @@
 import express from 'express'
 import type { Request, Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
+import cors from 'cors';
 import { Maia3 } from 'maia3-js';
+
+const allowedOrigins = [
+  'https://tnchess.pages.dev',
+  'https://tnchess.dino.icu',
+  'https://tyleruploads.github.io',
+  'http://localhost:3000',
+  'http://localhost:35729',
+  'http://localhost:8000',
+];
 
 const app = express();
 const PORT = 3000;
 
 app.set('trust proxy', 1);
+
+app.use(cors({
+  origin: allowedOrigins,
+}));
 
 const shortLimiter = rateLimit({
   windowMs: 10 * 1000,
