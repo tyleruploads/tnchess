@@ -131,3 +131,39 @@ export function toSAN(state, fromSquare, fromPieceCode, toSquare, isCapture, isC
 
   return prefix + captureSign + toSquareCode + suffix;
 }
+
+export function toPGNDate(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}.${month}.${day}`;
+}
+
+export function buildPGN(state) {
+  let PGN = "";
+  PGN += `[Event "${state.gameType}"]\n`;
+  PGN += '[Site "TNChess"]\n';
+  PGN += `[Date "${toPGNDate()}"]\n`;
+  PGN += '[Round "?"]\n';
+  PGN += '[White "Anonymous"]\n';
+  PGN += `[Black "${state.gameType === "OTB" ? "Anonymous" : `Maia3 ${state.MAIA_ELO}`}"]\n`;
+  PGN += `[Result "${state.result}"]\n`;
+  PGN += `[Mode "${state.gameType}"]\n`;
+
+  if (state.gameType === "AI") {
+    PGN += `[BotTemperature "${state.MAIA_TEMPERATURE}"]\n`;
+    PGN += `[BotTopP "${state.MAIA_TOP_P}"]\n`;
+  }
+
+  PGN += "\n\n";
+
+  state.sanHistory.forEach((san, index) => {
+    if (index % 2 === 0) PGN += `${index / 2 + 1}. `;
+    PGN += `${san} `;
+  });
+
+  PGN += state.result === "*" ? "*" : "";
+
+  return PGN;
+}

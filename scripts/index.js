@@ -1,5 +1,5 @@
 import { drawBoard, drawPieces, drawMaterial } from "./ui.js";
-import { getPosString, getFEN } from "./utils.js";
+import { getPosString, getFEN, buildPGN } from "./utils.js";
 
 const newGameButton = document.getElementById("newGameButton");
 const gameTypeButton = document.getElementById("gameTypeButton");
@@ -13,9 +13,10 @@ const maiaEloOut = document.getElementById("maia-elo-out");
 const maiaTemperatureOut = document.getElementById("maia-temperature-out");
 const maiaTopPOut = document.getElementById("maia-topP-out");
 
-const viewFENButton = document.querySelector("#FEN-button");
-const FENDialog = document.querySelector("#fen-dialog");
-const FENSpan = document.querySelector("#fen-text");
+const exportButton = document.querySelector("#export-button");
+const exportDialog = document.querySelector("#export-dialog");
+const FENText = document.querySelector("#fen-text");
+const PGNText = document.querySelector("#pgn-text");
 
 const state = {
   chessboardState: null,
@@ -33,9 +34,12 @@ const state = {
   enPassantCapture: "",
   posHistory: new Map(),
   fenHistory: [],
+  sanHistory: [],
   whiteCapturedPieces: [],
   blackCapturedPieces: [],
   gameType: "OTB",
+  result: "*",
+  pgn: "",
   squares: null,
   selectedSquare: null,
   maiaClient: null,
@@ -52,9 +56,10 @@ document.addEventListener("DOMContentLoaded", startGame);
 
 newGameButton.addEventListener("click", startGame);
 
-viewFENButton.addEventListener("click", () => {
-  FENSpan.textContent = getFEN(state);
-  FENDialog.showModal();
+exportButton.addEventListener("click", () => {
+  FENText.textContent = getFEN(state);
+  PGNText.textContent = state.pgn;
+  exportDialog.showModal();
 });
 
 gameTypeButton.addEventListener("click", () => {
@@ -133,6 +138,9 @@ function startGame() {
   moveList.innerHTML = "";
   state.whiteCapturedPieces = [];
   state.blackCapturedPieces = [];
+
+  state.result = "*";
+  state.pgn = buildPGN(state);
 
   drawBoard(state);
   drawPieces(state);

@@ -31,7 +31,7 @@
         <div id="rightPanel">
           <div id="turn-indicator"><span>White to Move</span></div>
           <div class="move-list" id="moves"></div>
-          <button id="FEN-button">View FEN</button>
+          <button id="export-button">Export</button>
           <button id="newGameButton">New Game</button>
           <button id="gameTypeButton">Play AI</button>
           <button id="settings-button" command="show-modal" commandfor="settings-dialog">Settings</button>
@@ -71,9 +71,12 @@
       <button command="close" commandfor="settings-dialog">Close</button>
     </dialog>
 
-    <dialog id="fen-dialog">
+    <dialog id="export-dialog">
+      <label for="fen-text">FEN</label>
       <span id="fen-text"></span>
-      <button command="close" commandfor="fen-dialog">Close</button>
+      <label for="pgn-text">PGN</label>
+      <pre><code id="pgn-text"></code></pre>
+      <button command="close" commandfor="export-dialog">Close</button>
     </dialog>
 
     <dialog id="pawn-promotion-dialog">

@@ -74,7 +74,7 @@ body {
   cursor: pointer;
 }
 
-#rightPanel #FEN-button {
+#rightPanel #export-button {
   background-color: rgba(0, 0, 0, 0.8);
 }
 
@@ -190,12 +190,6 @@ h1 {
   overflow: hidden;
 
   pointer-events: auto;
-  cursor: pointer;
-}
-
-#fen-text {
-  font-family: monospace;
-  user-select: all;
   cursor: pointer;
 }
 
@@ -347,15 +341,30 @@ dialog {
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
 }
 
-#fen-dialog[open] {
+#export-dialog[open] {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
 }
 
-#fen-dialog span {
+#export-dialog span,
+#export-dialog code {
   font-size: 1rem;
+}
+
+#export-dialog label {
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+#fen-text,
+#pgn-text {
+  font-family: monospace;
+  user-select: all;
+  cursor: pointer;
 }
 
 dialog::backdrop {

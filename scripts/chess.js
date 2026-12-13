@@ -1,5 +1,5 @@
 import { drawPiece, drawPieces, drawMaterial, showEndDialog, clearHighlightedMoves } from "./ui.js";
-import { getNotation, getFEN, toSAN, recordMoveAndHandleReps } from "./utils.js";
+import { getNotation, getFEN, toSAN, buildPGN, recordMoveAndHandleReps } from "./utils.js";
 import { makeMaiaMove } from "./aiOpponent.js";
 
 function findKing(chessboardState, color) {
@@ -376,6 +376,7 @@ export async function movePiece(state, fromSquare, toSquare, aiPromotion = null)
   const isCapture = Boolean(toPieceCode && toPieceCode[1] !== fromPieceCode[1]);
 
   const SAN = toSAN(state, fromSquare, fromPieceCode, toSquare, isCapture, isCastle);
+  state.sanHistory.push(SAN);
 
   updateCastlingRights(state, fromSquareNotation, toSquareNotation);
 
@@ -420,6 +421,9 @@ export async function movePiece(state, fromSquare, toSquare, aiPromotion = null)
 
     state.turnIndicator.textContent = "Checkmate!";
 
+    state.result = attackerColor === "w" ? "1-0" : "0-1";
+    state.pgn = buildPGN(state);
+
     return;
   }
 
@@ -430,6 +434,9 @@ export async function movePiece(state, fromSquare, toSquare, aiPromotion = null)
     state.blackInfoBar.classList.remove("active");
 
     state.turnIndicator.textContent = "Stalemate!";
+
+    state.result = "1/2-1/2";
+    state.pgn = buildPGN(state);
 
     return;
   }
@@ -445,6 +452,9 @@ export async function movePiece(state, fromSquare, toSquare, aiPromotion = null)
 
     state.turnIndicator.textContent = "Threefold Repetition!";
 
+    state.result = "1/2-1/2";
+    state.pgn = buildPGN(state);
+
     return;
   }
 
@@ -454,6 +464,8 @@ export async function movePiece(state, fromSquare, toSquare, aiPromotion = null)
   state.blackInfoBar.classList.toggle("active", state.currentTurn === "b");
 
   state.turnIndicator.textContent = indicatorText;
+
+  state.pgn = buildPGN(state);
 
   if (state.gameType === "AI" && state.currentTurn === "b") {
     await new Promise((resolve) => {
