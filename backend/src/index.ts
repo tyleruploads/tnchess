@@ -52,29 +52,29 @@ const maia = new Maia3({
 await maia.load();
 
 app.post('/maiaPredict', async (req: Request, res: Response) => {
-  const { fen, priorFens, selfElo, temperature, topP } = req.body;
+  const { fen, priorFens, selfElo, temperature, topP } = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
 
   if (fen === undefined || typeof fen !== 'string') {
     res.status(400).json({ error: 'FEN is required and must be a string' });
     return;
   }
 
-  if (priorFens !== undefined && !priorFens.every((item) => typeof item === 'string')) {
+  if (priorFens !== undefined && (!Array.isArray(priorFens) || !priorFens.every((item) => typeof item === 'string'))) {
     res.status(400).json({ error: 'priorFens must be an array of FEN strings' });
     return;
   }
 
-  if (selfElo === undefined || typeof selfElo !== 'number') {
+  if (!Number.isFinite(selfElo)) {
     res.status(400).json({ error: 'selfElo is required and must be a number' });
     return;
   }
 
-  if (temperature !== undefined && typeof temperature !== 'number') {
+  if (temperature !== undefined && !Number.isFinite(temperature)) {
     res.status(400).json({ error: 'temperature must be a number' });
     return;
   }
 
-  if (topP !== undefined && typeof topP !== 'number') {
+  if (topP !== undefined && !Number.isFinite(topP)) {
     res.status(400).json({ error: 'topP must be a number' });
     return;
   }
@@ -84,8 +84,8 @@ app.post('/maiaPredict', async (req: Request, res: Response) => {
       fen: fen,
       priorFens: priorFens,
       selfElo: selfElo,
-      temperature: temperature,
-      topP: topP,
+      temperature: temperature ?? 0,
+      topP: topP ?? 0.9,
     });
 
     res.status(200).json({
@@ -101,5 +101,5 @@ app.post('/maiaPredict', async (req: Request, res: Response) => {
 });
 
 app.listen(PORT, '127.0.0.1', () => {
-  console.log(`Server is running at http://localhost:${PORT}`);
+  console.log(`Server is running at http://127.0.0.1:${PORT}`);
 });
