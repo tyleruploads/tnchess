@@ -14,7 +14,7 @@ const allowedOrigins = [
 ];
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 app.set('trust proxy', 1);
 
@@ -100,6 +100,6 @@ app.post('/maiaPredict', async (req: Request, res: Response) => {
   }
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '127.0.0.1', () => {
   console.log(`Server is running at http://localhost:${PORT}`);
 });
