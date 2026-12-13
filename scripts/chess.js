@@ -375,9 +375,6 @@ export async function movePiece(state, fromSquare, toSquare, aiPromotion = null)
 
   const isCapture = Boolean(toPieceCode && toPieceCode[1] !== fromPieceCode[1]);
 
-  const SAN = toSAN(state, fromSquare, fromPieceCode, toSquare, isCapture, isCastle);
-  state.sanHistory.push(SAN);
-
   updateCastlingRights(state, fromSquareNotation, toSquareNotation);
 
   clearHighlightedMoves(state.squares);
@@ -389,6 +386,8 @@ export async function movePiece(state, fromSquare, toSquare, aiPromotion = null)
   }
 
   state.currentTurn = state.currentTurn === "w" ? "b" : "w";
+  const SAN = toSAN(state, fromSquare, fromPieceCode, toSquare, isCapture, isCastle);
+  state.sanHistory.push(SAN);
 
   state.fenHistory.push(getFEN(state));
   const threefoldRepetition = recordMoveAndHandleReps(state, SAN);
