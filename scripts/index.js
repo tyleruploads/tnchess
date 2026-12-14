@@ -12,6 +12,7 @@ const maiaTopPSlider = document.getElementById("maia-topP-slider");
 const maiaEloOut = document.getElementById("maia-elo-out");
 const maiaTemperatureOut = document.getElementById("maia-temperature-out");
 const maiaTopPOut = document.getElementById("maia-topP-out");
+const useServerCheckbox = document.getElementById("use-server-checkbox");
 
 const exportButton = document.querySelector("#export-button");
 const exportDialog = document.querySelector("#export-dialog");
@@ -47,6 +48,7 @@ const state = {
   MAIA_ELO: 1000,
   MAIA_TEMPERATURE: 1.0,
   MAIA_TOP_P: 0.9,
+  useServer: false,
   whiteInfoBar: document.querySelector(".player-info.white-player"),
   blackInfoBar: document.querySelector(".player-info.black-player"),
   turnIndicator: document.querySelector("#turn-indicator > span"),
@@ -86,16 +88,23 @@ maiaTopPSlider.addEventListener("input", () => {
   localStorage.setItem("maia3-top-p", state.MAIA_TOP_P);
 });
 
+useServerCheckbox.addEventListener("change", (e) => {
+  state.useServer = e.target.checked;
+  localStorage.setItem("use-server", state.useServer);
+});
+
 document.addEventListener("DOMContentLoaded", setSettings);
 
 function setSettings() {
   state.MAIA_ELO = localStorage.getItem("maia3-elo") ?? maiaEloSlider.defaultValue;
   state.MAIA_TEMPERATURE = localStorage.getItem("maia3-temperature") ?? maiaTemperatureSlider.defaultValue;
   state.MAIA_TOP_P = localStorage.getItem("maia3-top-p") ?? maiaTopPSlider.defaultValue;
+  state.useServer = localStorage.getItem("use-server") ?? false;
 
   maiaEloSlider.value = state.MAIA_ELO;
   maiaTemperatureSlider.value = state.MAIA_TEMPERATURE;
   maiaTopPSlider.value = state.MAIA_TOP_P;
+  useServerCheckbox.checked = state.useServer;
 
   maiaEloOut.textContent = state.MAIA_ELO;
   maiaTemperatureOut.textContent = state.MAIA_TEMPERATURE;

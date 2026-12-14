@@ -41,13 +41,21 @@ function uciToMove(uci) {
 
 async function getMaiaClient(state) {
   if (window.maia3LoadError) {
+    state.useServer = true;
     throw window.maia3LoadError;
   }
 
   if (!window.Maia3) {
     await new Promise((resolve, reject) => {
       window.addEventListener("maia3-ready", resolve, { once: true });
-      window.addEventListener("maia3-error", () => reject(new Error("Failed to load Maia3 module")), { once: true });
+      window.addEventListener(
+        "maia3-error",
+        () => {
+          reject(new Error("Failed to load Maia3 module"));
+          state.useServer = true;
+        },
+        { once: true },
+      );
     });
   }
 
@@ -63,6 +71,50 @@ async function getMaiaClient(state) {
   return state.maiaClient;
 }
 
+export async function getMaiaMoveServerFallback(state) {
+  const API_URL = "https://api.tnchess.dino.icu/maiaPredict";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        fen: getFEN(state),
+        priorFens: state.fenHistory.slice(0, -1).slice(-8),
+        selfElo: Math.trunc(Number(state.MAIA_ELO)),
+        temperature: Number(state.MAIA_TEMPERATURE),
+        topP: Number(state.MAIA_TOP_P),
+      }),
+      signal: AbortSignal.timeout(4000),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const err = new Error(errorData.error || `HTTP error ${response.status}`);
+      err.status = response.status;
+      throw err;
+    }
+
+    const data = await response.json();
+
+    if (!data.bestMove) {
+      throw new Error("Server response does not include bestMove JSON key");
+    }
+
+    return data;
+  } catch (error) {
+    if (error.name === "TimeoutError") {
+      const err = new Error(`Request for server response timed out.`);
+      err.code = "TIMEOUT";
+      throw err;
+    }
+    throw error;
+  }
+}
+
 export async function makeMaiaMove(state) {
   if (state.maiaBusy) {
     return;
@@ -73,14 +125,25 @@ export async function makeMaiaMove(state) {
 
   state.maiaBusy = true;
   try {
-    const maia = await getMaiaClient(state);
-    const prediction = await maia.predict({
-      fen: getFEN(state),
-      priorFens: state.fenHistory.slice(0, -1).slice(-8),
-      selfElo: Math.trunc(Number(state.MAIA_ELO)),
-      temperature: state.MAIA_TEMPERATURE,
-      topP: state.MAIA_TOP_P,
-    });
+    let prediction;
+    if (!state.useServer) {
+      try {
+        const maia = await getMaiaClient(state);
+        prediction = await maia.predict({
+          fen: getFEN(state),
+          priorFens: state.fenHistory.slice(0, -1).slice(-8),
+          selfElo: Math.trunc(Number(state.MAIA_ELO)),
+          temperature: state.MAIA_TEMPERATURE,
+          topP: state.MAIA_TOP_P,
+        });
+      } catch (error) {
+        console.error(`Error generating Maia3 prediction locally: ${error}. Using remote server instead.`);
+        prediction = await getMaiaMoveServerFallback(state);
+        state.useServer = true;
+      }
+    } else {
+      prediction = await getMaiaMoveServerFallback(state);
+    }
 
     const parsed = uciToMove(prediction?.bestMove);
     let fromSquare = null;
@@ -116,7 +179,8 @@ export async function makeMaiaMove(state) {
     fromSquare.classList.add("highlighted");
     toSquare.classList.add("highlighted");
   } catch (err) {
-    console.warn("Maia3 move generation failed. Fallbacking to random legal move. The error is: ", err);
+    console.warn("Maia3 move generation failed. Fallbacking to random legal move. The error is: ", err?.stack | err);
+    state.useServer = true;
     const fallback = findRandomLegalMove(state);
     if (!fallback) return;
     clearHighlights(state.squares);
