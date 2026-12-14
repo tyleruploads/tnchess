@@ -1,5 +1,5 @@
-import { isCheck, isCheckmate } from "./chess.js";
-import { addToMoveTable } from "./ui.js";
+import { isCheck, isCheckmate } from "/scripts/play/chess.js";
+import { addToMoveTable } from "/scripts/play/ui.js";
 
 export const PIECE_VALUES = {
   P: 1,
@@ -11,7 +11,7 @@ export const PIECE_VALUES = {
 
 export function getPieceHTML(pieceCode) {
   const pieceColorClass = getPieceColorClass(pieceCode);
-  return `<img src="assets/pieces/${pieceCode}.svg" class="piece ${pieceColorClass}" draggable="false" />`;
+  return `<img src="/assets/pieces/${pieceCode}.svg" class="piece ${pieceColorClass}" draggable="false" />`;
 }
 
 export function getTotalPoints(chessboardState, color) {

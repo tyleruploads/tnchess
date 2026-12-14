@@ -1,6 +1,6 @@
-import { drawPiece, drawPieces, drawMaterial, showEndDialog, clearHighlightedMoves } from "./ui.js";
-import { getNotation, getFEN, toSAN, buildPGN, recordMoveAndHandleReps } from "./utils.js";
-import { makeMaiaMove } from "./aiOpponent.js";
+import { drawPiece, drawPieces, drawMaterial, showEndDialog, clearHighlightedMoves } from "/scripts/play/ui.js";
+import { getNotation, getFEN, toSAN, buildPGN, recordMoveAndHandleReps } from "/scripts/play/utils.js";
+import { makeMaiaMove } from "/scripts/play/aiOpponent.js";
 
 function findKing(chessboardState, color) {
   const kingCode = `K${color}`;

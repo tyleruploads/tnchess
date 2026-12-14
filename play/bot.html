@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>tnchess</title>
+
+    <link rel="stylesheet" href="/styles/play.css" />
+  </head>
+  <body>
+    <div id="mainDiv">
+      <h1>TNChess</h1>
+      <div class="horizontal-align">
+        <div id="game-container">
+          <div class="player-info black-player">
+            <span class="turn-dot"></span>
+            <span class="net-material">0</span>
+            <span class="player-name">Black</span>
+            <div class="info-pieces-container"></div>
+          </div>
+          <div id="chessboard"></div>
+          <div class="player-info white-player">
+            <span class="turn-dot"></span>
+            <span class="net-material">0</span>
+            <span class="player-name">White</span>
+            <div class="info-pieces-container"></div>
+          </div>
+        </div>
+
+        <div id="rightPanel">
+          <div id="turn-indicator"><span>White to Move</span></div>
+          <div class="move-list" id="moves"></div>
+          <button id="export-button">Export</button>
+          <button id="newGameButton">New Game</button>
+          <button id="settings-button" command="show-modal" commandfor="settings-dialog">Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <a href="https://github.com/tyleruploads/tnchess/" target="_blank" rel="noopener">Open GitHub Repository</a>
+      <button class="link-button" command="show-modal" commandfor="license-dialog">Open License</button>
+    </footer>
+
+    <dialog id="settings-dialog">
+      <h2>Settings</h2>
+
+      <section aria-labelledby="maia-settings-heading">
+        <h3 id="maia-settings-heading">AI Opponent (Maia3)</h3>
+        <div>
+          <label for="maia-elo-slider">Opponent Rating (ELO):</label>
+          <input id="maia-elo-slider" type="range" min="600" max="2600" step="50" value="1000" />
+          <output id="maia-elo-out">1000</output>
+        </div>
+
+        <div>
+          <label for="maia-temperature-slider" title="Move Variety">Temperature:</label>
+          <input id="maia-temperature-slider" type="range" min="0" max="2.0" step="0.1" value="1.0" />
+          <output id="maia-temperature-out">1.0</output>
+        </div>
+
+        <div>
+          <label for="maia-topP-slider" title="Canidate Move Pool">Top-P:</label>
+          <input id="maia-topP-slider" type="range" min="0.1" max="1.0" step="0.1" value="0.9" />
+          <output id="maia-topP-out">0.9</output>
+        </div>
+
+        <div>
+          <label for="use-server-checkbox">Always Use Server (Low-Memory Mode)</label>
+          <input id="use-server-checkbox" type="checkbox" />
+        </div>
+      </section>
+
+      <button command="close" commandfor="settings-dialog">Close</button>
+    </dialog>
+
+    <dialog id="export-dialog">
+      <label for="fen-text">FEN</label>
+      <span id="fen-text"></span>
+      <label for="pgn-text">PGN</label>
+      <pre><code id="pgn-text"></code></pre>
+      <button command="close" commandfor="export-dialog">Close</button>
+    </dialog>
+
+    <dialog id="pawn-promotion-dialog">
+      <button data-piece="Q"></button>
+      <button data-piece="R"></button>
+      <button data-piece="B"></button>
+      <button data-piece="N"></button>
+    </dialog>
+
+    <dialog id="game-over-dialog">
+      <p id="game-over-title"></p>
+      <p id="game-over-reason"></p>
+      <button command="close" commandfor="game-over-dialog">OK</button>
+    </dialog>
+    <dialog id="license-dialog">
+      <p>
+        Copyright (c) 2026 Tyler N.
+        <a href="https://github.com/tyleruploads">https://github.com/tyleruploads</a>
+      </p>
+
+      <p>
+        Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+        documentation files (the “Software”), to deal in the Software without restriction, including without limitation
+        the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+        to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+      </p>
+
+      <p>
+        The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+        the Software.
+      </p>
+
+      <p>
+        THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+        THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+        CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+        DEALINGS IN THE SOFTWARE.
+      </p>
+      <button command="close" commandfor="license-dialog">Close</button>
+    </dialog>
+
+    <script type="module">
+      try {
+        const { Maia3 } = await import("/scripts/maia3.js");
+        window.Maia3 = Maia3;
+        window.dispatchEvent(new Event("maia3-ready"));
+      } catch (err) {
+        window.maia3LoadError = err;
+        window.dispatchEvent(new Event("maia3-error"));
+      }
+    </script>
+    <script src="/scripts/play/bot.js" type="module"></script>
+  </body>
+</html>
