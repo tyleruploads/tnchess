@@ -1,0 +1,176 @@
+:root {
+  --bg-page: #1c1917;
+  --card: #34302e;
+  --border-card: #44403c;
+  --border-board: #4a2b23;
+
+  --square-light: #f0d9b5;
+  --square-dark: #b58863;
+  --square-highlighted: #cdd26a;
+
+  --piece-light: #ffffff;
+  --piece-dark: #262320;
+
+  --status-text-active: #fff9f0;
+  --status-text-muted: #d5c5b5;
+
+  --white-status-color: #96775d;
+  --black-status-color: #4a382b;
+
+  --dot-inactive: #736051;
+  --dot-active: #84cc16;
+  --dot-active-glow: rgba(132, 204, 22, 0.45);
+
+  --highlight-select: rgba(56, 189, 248, 0.4);
+
+  --text-main: #f3f4f6;
+}
+
+body {
+  background-color: var(--bg-page);
+}
+
+#home-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+
+  padding: 8px 16px;
+  border: 1px solid #ccc;
+  background-color: var(--card);
+  color: var(--text-main);
+  font-size: 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+#mainDiv {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  width: min(90vw, 40rem);
+  padding: 1rem;
+  margin: 2rem auto 0;
+}
+
+#settingsDiv {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+
+  width: min(90vw, 60rem);
+  background: var(--card);
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin: 2rem calc(50% - min(45vw, 30rem)) 0;
+}
+
+h1 {
+  margin-top: 24px;
+  color: var(--text-main);
+  font-size: clamp(2rem, 6vw, 4rem);
+}
+
+footer {
+  margin-top: 15rem;
+  padding: 2rem 0;
+  border-top: 1px solid var(--border-card);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+footer > * {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: #0066cc;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-button:hover,
+.link-button:focus {
+  color: #004499;
+  text-decoration: none;
+}
+
+dialog {
+  border: none;
+  border-radius: 8px;
+  padding: 1.5rem 2rem;
+  background: var(--card);
+  color: var(--text-main);
+  text-align: center;
+  font-family: system-ui, sans-serif;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+#mainDiv h2,
+#mainDiv h3 {
+  margin: 0 0 0.75rem;
+}
+
+#settingsDiv {
+  color: var(--text-main);
+  text-align: center;
+  gap: 1rem;
+}
+
+#settingsDiv section > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+#settingsDiv label {
+  color: var(--text-main);
+  font-size: 1.15rem;
+}
+
+#settingsDiv input[type="range"] {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0.25rem 0;
+  cursor: pointer;
+}
+
+#settingsDiv output {
+  grid-row: 1;
+  grid-column: 2;
+  color: var(--status-text-muted);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#settingsDiv section > div:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+
+#settingsDiv input[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  cursor: pointer;
+}

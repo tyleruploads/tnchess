@@ -30,6 +30,26 @@ body {
   background-color: var(--bg-page);
 }
 
+#settings-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+
+  padding: 8px 16px;
+  border: 1px solid #ccc;
+  background-color: var(--card);
+  color: var(--text-main);
+  font-size: 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
 #mainDiv {
   display: flex;
   flex-direction: column;
@@ -339,6 +359,26 @@ dialog {
   text-align: center;
   font-family: system-ui, sans-serif;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+#settings-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+
+  padding: 8px 16px;
+  border: 1px solid #ccc;
+  background-color: var(--card);
+  color: var(--text-main);
+  font-size: 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
 #export-dialog[open] {
