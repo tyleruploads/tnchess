@@ -3,6 +3,9 @@ import type { Request, Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import cors from 'cors';
 import { Maia3 } from 'maia3-js';
+import http from 'http';
+import crypto from 'crypto';
+import { WebSocketServer, type WebSocket } from 'ws';
 
 const allowedOrigins = [
   'https://tnchess.pages.dev',
@@ -15,6 +18,9 @@ const allowedOrigins = [
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+
+const server = http.createServer(app);
+const wss = new WebSocketServer({ server });
 
 app.set('trust proxy', 1);
 
@@ -50,6 +56,82 @@ const maia = new Maia3({
 });
 
 await maia.load();
+
+interface Game {
+  id: string;
+  fen: string;
+  turn: "w" | "b";
+  moveNumber: number;
+  whiteToken: string;
+  blackToken: string;
+  whiteSocket: WebSocket | null;
+  blackSocket: WebSocket | null;
+  whiteClaimed: boolean;
+  blackClaimed: boolean;
+}
+
+interface JoinData {
+  type: 'join';
+  gameId: string;
+  playerToken: string;
+}
+
+const games = new Map<string, Game>();
+
+app.get('/games/list', async (req: Request, res: Response) => {
+  const gameIds = Array.from(games.keys());
+  res.json({ gameIds });
+});
+
+app.post('/games/make', async (req: Request, res: Response) => {
+  const gameId = typeof req.body?.gameId === "string" ? req.body.gameId.trim() : ""; 
+
+  if (!gameId) {
+    res.status(400).json({ error: 'gameId is required' });
+    return;
+  }
+
+  if (games.has(gameId)) {
+    res.status(400).json({ error: 'Game ID is already in use' });
+    return;
+  }
+
+  const whiteToken = crypto.randomBytes(24).toString('hex');
+  const blackToken = crypto.randomBytes(24).toString('hex');
+
+  games.set(gameId, {
+    id: gameId,
+    fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    turn: "w",
+    moveNumber: 1,
+    whiteToken: whiteToken,
+    blackToken: blackToken,
+    whiteSocket: null,
+    blackSocket: null,
+    whiteClaimed: true,
+    blackClaimed: false,
+  });
+
+  res.status(201).json({ gameId: gameId, player: 'white', playerToken: whiteToken });
+  return;
+});
+
+app.post('/games/:gameId/join', async (req: Request, res: Response) => {
+  const game = games.get(req.params.gameId);
+  if (!game) {
+    res.status(404).json({ error: "Game not found" });
+    return;
+  }
+
+  if (!game.blackClaimed) {
+    game.blackClaimed = true;
+    res.status(200).json({ gameId: game.id, player: 'black', playerToken: game.blackToken });
+    return;
+  }
+
+  res.status(400).json({ error: 'Game is full' });
+  return;
+});
 
 app.post('/maiaPredict', async (req: Request, res: Response) => {
   const { fen, priorFens, selfElo, temperature, topP } = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
@@ -98,6 +180,63 @@ app.post('/maiaPredict', async (req: Request, res: Response) => {
       error: error instanceof Error ? error.message : 'Invalid chess position or FEN history',
     });
   }
+});
+
+function handleWebSocketJoin(socket: WebSocket, data: JoinData, games: Map<string, Game>): void {
+  const game = games.get(data.gameId);
+  if (!game) {
+    socket.send(JSON.stringify({ type: 'error', message: 'Game not found' }));
+    return;
+  }
+
+  let player: 'white' | 'black';
+  if (data.playerToken && data.playerToken === game.whiteToken) {
+    player = 'white';
+    game.whiteSocket = socket;
+  } else if (data.playerToken && data.playerToken === game.blackToken) {
+    player = 'black';
+    game.blackSocket = socket;
+  } else {
+    socket.send(JSON.stringify({ type: 'error', message: 'Spots for game are full' }));
+    return;
+  }
+
+  socket.send(JSON.stringify({
+    type: 'joined',
+    gameId: game.id,
+    player: player,
+    fen: game.fen,
+    turn: game.turn,
+  }));
+
+  socket.on('close', () => {
+    if (game.whiteSocket === socket) {
+      game.whiteSocket = null;
+    } else if (game.blackSocket === socket) {
+      game.blackSocket = null;
+    }
+  });
+}
+
+wss.on('connection', (socket) => {
+  socket.on('message', (data) => {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(data.toString());
+    } catch {
+      socket.send(JSON.stringify({ type: 'error', message: 'Invalid JSON' }));
+    }
+
+    if (typeof parsed !== 'object' || parsed === null || !('type' in parsed)) {
+      socket.send(JSON.stringify({ type: 'error', message: 'Missing message type' }));
+      return;
+    }
+
+    const message = parsed as { type: string };
+    if (message.type === 'join') {
+      handleWebSocketJoin(socket, message as data, games);
+    }
+  });
 });
 
 app.listen(PORT, '0.0.0.0', () => {
