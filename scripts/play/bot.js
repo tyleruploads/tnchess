@@ -1,5 +1,5 @@
-import { drawBoard, drawPieces, drawMaterial } from "/scripts/play/ui.js";
-import { getPosString, getFEN, buildPGN } from "/scripts/play/utils.js";
+import { drawBoard, drawPieces, drawMaterial } from "./ui.js";
+import { getPosString, getFEN, buildPGN } from "./utils.js";
 
 const maiaEloSlider = document.getElementById("maia-elo-slider");
 const maiaTemperatureSlider = document.getElementById("maia-temperature-slider");

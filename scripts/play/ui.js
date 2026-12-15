@@ -1,5 +1,5 @@
-import { validateMove, movePiece } from "/scripts/play/chess.js";
-import { PIECE_VALUES, getNotation, getPieceHTML, getTotalPoints } from "/scripts/play/utils.js";
+import { validateMove, movePiece } from "./chess.js";
+import { PIECE_VALUES, getNotation, getPieceHTML, getTotalPoints } from "./utils.js";
 
 const moveList = document.getElementById("moves");
 

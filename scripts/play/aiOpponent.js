@@ -1,6 +1,6 @@
-import { validateMove, movePiece } from "/scripts/play/chess.js";
-import { clearHighlights, clearHighlightedMoves } from "/scripts/play/ui.js";
-import { getFEN } from "/scripts/play/utils.js";
+import { validateMove, movePiece } from "./chess.js";
+import { clearHighlights, clearHighlightedMoves } from "./ui.js";
+import { getFEN } from "./utils.js";
 
 function findRandomLegalMove(state) {
   const legalMoves = [];

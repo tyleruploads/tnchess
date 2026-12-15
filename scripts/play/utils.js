@@ -1,5 +1,5 @@
-import { isCheck, isCheckmate } from "/scripts/play/chess.js";
-import { addToMoveTable } from "/scripts/play/ui.js";
+import { isCheck, isCheckmate } from "./chess.js";
+import { addToMoveTable } from "./ui.js";
 
 export const PIECE_VALUES = {
   P: 1,
