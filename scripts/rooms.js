@@ -51,8 +51,6 @@ async function pullRooms() {
 
   const result = await response.json();
 
-  console.log(result);
-
   if (!result.gameIds || result.gameIds.length === 0) {
     const p = document.createElement("p");
     p.textContent = "No rooms yet!";
