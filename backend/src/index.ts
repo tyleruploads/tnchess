@@ -5,7 +5,8 @@ import cors from 'cors';
 import { Maia3 } from 'maia3-js';
 import http from 'http';
 import crypto from 'crypto';
-import { WebSocketServer, type WebSocket } from 'ws';
+import { WebSocketServer, WebSocket } from 'ws';
+import { Chess } from 'chess.js';
 
 const allowedOrigins = [
   'https://tnchess.pages.dev',
@@ -59,9 +60,7 @@ await maia.load();
 
 interface Game {
   id: string;
-  fen: string;
-  turn: "w" | "b";
-  moveNumber: number;
+  engine: Chess;
   whiteToken: string;
   blackToken: string;
   whiteSocket: WebSocket | null;
@@ -73,6 +72,16 @@ interface Game {
 interface JoinData {
   type: 'join';
   gameId: string;
+  playerToken: string;
+}
+
+interface MoveData {
+  type: 'move';
+  gameId: string;
+  fromSquare: string;
+  toSquare: string;
+  promotion: string | null;
+  playerColor: string;
   playerToken: string;
 }
 
@@ -101,9 +110,7 @@ app.post('/games/make', async (req: Request, res: Response) => {
 
   games.set(gameId, {
     id: gameId,
-    fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-    turn: "w",
-    moveNumber: 1,
+    engine: new Chess(),
     whiteToken: whiteToken,
     blackToken: blackToken,
     whiteSocket: null,
@@ -117,7 +124,8 @@ app.post('/games/make', async (req: Request, res: Response) => {
 });
 
 app.post('/games/:gameId/join', async (req: Request, res: Response) => {
-  const game = games.get(req.params.gameId);
+  const gameId = typeof req.params.gameId === 'string' ? req.params.gameId : '';
+  const game = games.get(gameId);
   if (!game) {
     res.status(404).json({ error: "Game not found" });
     return;
@@ -192,30 +200,138 @@ function handleWebSocketJoin(socket: WebSocket, data: JoinData, games: Map<strin
   let player: 'white' | 'black';
   if (data.playerToken && data.playerToken === game.whiteToken) {
     player = 'white';
+    if (game.whiteSocket && game.whiteSocket !== socket) {
+      game.whiteSocket.close();
+    }
     game.whiteSocket = socket;
   } else if (data.playerToken && data.playerToken === game.blackToken) {
     player = 'black';
+    if (game.blackSocket && game.blackSocket !== socket) {
+      game.blackSocket.close();
+    }
     game.blackSocket = socket;
   } else {
-    socket.send(JSON.stringify({ type: 'error', message: 'Spots for game are full' }));
+    socket.send(JSON.stringify({ type: 'error', message: 'Invalid player token' }));
     return;
   }
 
+  const gameOver = getGameOverData(game.engine);
   socket.send(JSON.stringify({
     type: 'joined',
     gameId: game.id,
     player: player,
-    fen: game.fen,
-    turn: game.turn,
+    fen: game.engine.fen(),
+    turn: game.engine.turn(),
+    isGameOver: gameOver !== null,
+    gameOver,
   }));
 
   socket.on('close', () => {
-    if (game.whiteSocket === socket) {
+    if (game.whiteSocket && game.whiteSocket !== socket) {
       game.whiteSocket = null;
     } else if (game.blackSocket === socket) {
       game.blackSocket = null;
     }
   });
+}
+
+function movePiece(game: Chess, from: string, to: string, promotion: string | null = null): string | null {
+  try {
+    const move = game.move(promotion ? { from, to, promotion } : { from, to });
+    return game.fen();
+  } catch {
+    return null;
+  }
+}
+
+function notifyBothPlayers(game: Game, data: string): void {
+  for (const socket of [game.whiteSocket, game.blackSocket]) {
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      socket.send(data);
+    }
+  }
+}
+
+type GameEndReason = 'checkmate' | 'stalemate' | 'threefold repetition' | 'insufficient material' | 'draw';
+
+interface GameOverData {
+  reason: GameEndReason,
+  winner: 'white' | 'black' | null;
+}
+
+function getGameOverData(engine: Chess): GameOverData | null {
+  if (!engine.isGameOver()) {
+    return null;
+  }
+
+  if (engine.isCheckmate()) {
+    const winner = engine.turn() === 'w' ? 'black' : 'white';
+    return { reason: 'checkmate', winner };
+  }
+
+  if (engine.isStalemate()) {
+    return { reason: 'stalemate', winner: null };
+  }
+
+  if (engine.isThreefoldRepetition()) {
+    return { reason: 'threefold repetition', winner: null };
+  }
+
+  if (engine.isInsufficientMaterial()) {
+    return { reason: 'insufficient material', winner: null };
+  }
+
+  return { reason: 'draw', winner: null };
+}
+
+function handleWebSocketMove(socket: WebSocket, data: MoveData, from: string, to: string, promotion: string | null = null, games: Map<string, Game>): void {
+  const game = games.get(data.gameId);
+  if (!game) {
+    socket.send(JSON.stringify({ type: 'error', message: 'Game not found' }));
+    return;
+  }
+
+  const playerColor: 'white' | 'black' | null = data.playerToken === game.whiteToken ? 'white' : data.playerToken === game.blackToken ? 'black' : null;
+
+  if (!playerColor) {
+    socket.send(JSON.stringify({ type: 'error', message: 'Verification token is invalid' }));
+    return;
+  }
+
+  const expectedTurn = playerColor === 'white' ? 'w' : 'b';
+
+  if (game.engine.turn() !== expectedTurn) {
+    socket.send(JSON.stringify({ type: 'error', message: 'It is not your turn' }));
+    return;
+  }
+
+  if (game.engine.isGameOver()) {
+    socket.send(JSON.stringify({ type: 'error', message: 'The game is already over' }));
+    return;
+  }
+
+  const newFen = movePiece(game.engine, from, to, promotion);
+
+  if (newFen === null) {
+    socket.send(JSON.stringify({ type: 'error', message: 'Illegal move' }));
+    return;
+  }
+
+  const gameOver = getGameOverData(game.engine);
+
+  const dataToSend = JSON.stringify({
+    type: 'move',
+    gameId: game.id,
+    fromSquare: from,
+    toSquare: to,
+    promotion,
+    fen: newFen,
+    turn: game.engine.turn(),
+    isGameOver: gameOver !== null,
+    gameOver,
+  });
+
+  notifyBothPlayers(game, dataToSend);
 }
 
 wss.on('connection', (socket) => {
@@ -225,6 +341,7 @@ wss.on('connection', (socket) => {
       parsed = JSON.parse(data.toString());
     } catch {
       socket.send(JSON.stringify({ type: 'error', message: 'Invalid JSON' }));
+      return;
     }
 
     if (typeof parsed !== 'object' || parsed === null || !('type' in parsed)) {
@@ -234,7 +351,10 @@ wss.on('connection', (socket) => {
 
     const message = parsed as { type: string };
     if (message.type === 'join') {
-      handleWebSocketJoin(socket, message as data, games);
+      handleWebSocketJoin(socket, message as JoinData, games);
+    } else if (message.type === 'move') {
+      const moveMsg = message as MoveData;
+      handleWebSocketMove(socket, moveMsg, moveMsg.fromSquare, moveMsg.toSquare, moveMsg.promotion ?? null, games);
     }
   });
 });
