@@ -1,0 +1,64 @@
+:root {
+  --bg-page: #1c1917;
+  --card: #34302e;
+  --border-card: #44403c;
+  --border-board: #4a2b23;
+
+  --square-light: #f0d9b5;
+  --square-dark: #b58863;
+  --square-highlighted: #cdd26a;
+
+  --piece-light: #ffffff;
+  --piece-dark: #262320;
+
+  --status-text-active: #fff9f0;
+  --status-text-muted: #d5c5b5;
+
+  --white-status-color: #96775d;
+  --black-status-color: #4a382b;
+
+  --dot-inactive: #736051;
+  --dot-active: #84cc16;
+  --dot-active-glow: rgba(132, 204, 22, 0.45);
+
+  --highlight-select: rgba(56, 189, 248, 0.4);
+
+  --text-main: #f3f4f6;
+}
+
+body {
+  background-color: var(--bg-page);
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  color: var(--text-main);
+}
+
+#home-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+
+  padding: 8px 16px;
+  border: 1px solid #ccc;
+  background-color: var(--card);
+  color: var(--text-main);
+  font-size: 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+  margin-top: 24px;
+  color: var(--text-main);
+  font-size: clamp(2rem, 6vw, 4rem);
+}

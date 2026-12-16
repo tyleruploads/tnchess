@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>tnchess</title>
+
+    <link rel="stylesheet" href="/styles/play.css" />
+  </head>
+  <body>
+    <button id="home-btn" onclick="window.location.href = '/index.html'">Home</button>
+    <div id="mainDiv">
+      <h1 id="title-el">TNChess</h1>
+      <div class="horizontal-align">
+        <div id="game-container">
+          <div class="player-info black-player">
+            <span class="turn-dot"></span>
+            <span class="net-material">0</span>
+            <span class="player-name">Black</span>
+            <div class="info-pieces-container"></div>
+          </div>
+          <div id="chessboard"></div>
+          <div class="player-info white-player">
+            <span class="turn-dot"></span>
+            <span class="net-material">0</span>
+            <span class="player-name">White</span>
+            <div class="info-pieces-container"></div>
+          </div>
+        </div>
+
+        <div id="rightPanel">
+          <div id="color-indicator"><span></span></div>
+          <div id="turn-indicator"><span>Connecting...</span></div>
+          <div class="move-list" id="moves"></div>
+          <button id="export-button">Export</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <a href="https://github.com/tyleruploads/tnchess/" target="_blank" rel="noopener">Open GitHub Repository</a>
+      <button class="link-button" command="show-modal" commandfor="license-dialog">Open License</button>
+    </footer>
+
+    <dialog id="export-dialog">
+      <label for="fen-text">FEN</label>
+      <span id="fen-text"></span>
+      <label for="pgn-text">PGN</label>
+      <pre><code id="pgn-text"></code></pre>
+      <button command="close" commandfor="export-dialog">Close</button>
+    </dialog>
+
+    <dialog id="pawn-promotion-dialog">
+      <button data-piece="Q"></button>
+      <button data-piece="R"></button>
+      <button data-piece="B"></button>
+      <button data-piece="N"></button>
+    </dialog>
+
+    <dialog id="game-over-dialog">
+      <p id="game-over-title"></p>
+      <p id="game-over-reason"></p>
+      <button command="close" commandfor="game-over-dialog">OK</button>
+    </dialog>
+    <dialog id="license-dialog">
+      <p>
+        Copyright (c) 2026 Tyler N.
+        <a href="https://github.com/tyleruploads">https://github.com/tyleruploads</a>
+      </p>
+
+      <p>
+        Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+        documentation files (the “Software”), to deal in the Software without restriction, including without limitation
+        the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+        to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+      </p>
+
+      <p>
+        The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+        the Software.
+      </p>
+
+      <p>
+        THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+        THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+        CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+        DEALINGS IN THE SOFTWARE.
+      </p>
+      <button command="close" commandfor="license-dialog">Close</button>
+    </dialog>
+
+    <script src="/scripts/play/room.js" type="module"></script>
+  </body>
+</html>

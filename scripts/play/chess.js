@@ -301,7 +301,13 @@ export function getPromotionChoice(state) {
   });
 }
 
-export async function movePiece(state, fromSquare, toSquare, aiPromotion = null) {
+export async function movePiece(
+  state,
+  fromSquare,
+  toSquare,
+  aiPromotion = null,
+  { isRoom = false, fromServer = false, onMove = null } = {},
+) {
   const fromRow = parseInt(fromSquare.getAttribute("data-row"), 10);
   const fromCol = parseInt(fromSquare.getAttribute("data-col"), 10);
   const toRow = parseInt(toSquare.getAttribute("data-row"), 10);
@@ -313,6 +319,10 @@ export async function movePiece(state, fromSquare, toSquare, aiPromotion = null)
 
   const fromSquareNotation = getNotation(fromRow, fromCol);
   const toSquareNotation = getNotation(toRow, toCol);
+
+  if (isRoom && !fromServer && typeof onMove === "function") {
+    onMove(fromSquareNotation, toSquareNotation, aiPromotion ?? null);
+  }
 
   const isCastle = isValidCastle(fromRow, fromCol, toRow, toCol, state, fromPieceColor);
 

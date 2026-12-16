@@ -9,7 +9,7 @@ const blackNetMaterialEl = document.querySelector(".player-info.black-player .ne
 const whiteCapturedPiecesDiv = document.querySelector(".player-info.white-player .info-pieces-container");
 const blackCapturedPiecesDiv = document.querySelector(".player-info.black-player .info-pieces-container");
 
-export function drawBoard(state) {
+export function drawBoard(state, onMove = null) {
   state.chessboardDiv.replaceChildren();
   for (let i = 0; i < 64; ++i) {
     const row = Math.floor(i / 8);
@@ -45,10 +45,15 @@ export function drawBoard(state) {
         const fromCol = state.selectedSquare.getAttribute("data-col");
         const pieceCode = state.chessboardState[fromRow][fromCol];
 
-        if (pieceCode.charAt(1) !== state.currentTurn) return;
+        const myColor = state.playerColor === "white" ? "w" : state.playerColor === "black" ? "b" : null;
+        if (pieceCode.charAt(1) !== state.currentTurn || (myColor && pieceCode.charAt(1) !== myColor)) return;
 
         if (validateMove(state, state.selectedSquare, square)) {
-          movePiece(state, state.selectedSquare, square);
+          movePiece(state, state.selectedSquare, square, null, {
+            isRoom: Boolean(state.playerColor),
+            fromServer: false,
+            onMove,
+          });
           clearHighlights(state.squares);
           clearHighlightedLastMoves(state.squares);
           clearHighlightedMoves(state.squares);
@@ -78,7 +83,8 @@ export function drawBoard(state) {
       const clickedCol = square.getAttribute("data-col");
       const pieceCode = state.chessboardState[clickedRow][clickedCol];
 
-      if (pieceCode.charAt(1) !== state.currentTurn) return;
+      const myColor = state.playerColor === "white" ? "w" : state.playerColor === "black" ? "b" : null;
+      if (pieceCode.charAt(1) !== state.currentTurn || (myColor && pieceCode.charAt(1) !== myColor)) return;
 
       clearHighlights(state.squares);
       clearHighlightedMoves(state.squares);
