@@ -32,6 +32,16 @@ form.addEventListener("submit", async (e) => {
   window.location.href = `/play/room.html?gameId=${encodeURIComponent(result.gameId)}`;
 });
 
+async function pullRoomsLoop() {
+  try {
+    if (!document.hidden) await pullRooms();
+  } catch (err) {
+    console.error('Room pulling failed:', err);
+  } finally {
+    setTimeout(pullRoomsLoop, 5000);
+  }
+}
+
 async function pullRooms() {
   const response = await fetch(`${serverAddress}/games/list`);
   if (!response.ok) {
@@ -94,6 +104,4 @@ async function pullRooms() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  pullRooms();
-});
+document.addEventListener("DOMContentLoaded", pullRoomsLoop);
