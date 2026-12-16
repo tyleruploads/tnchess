@@ -1,3 +1,5 @@
+import { clearHighlightedLastMoves } from "./ui.js";
+
 const wsAddress = "wss://api.tnchess.dino.icu";
 
 const params = new URLSearchParams(window.location.search);
@@ -71,6 +73,9 @@ socket.addEventListener("message", (event) => {
       const fromSquareEl = getSquareEl(fromSquare);
       const toSquareEl = getSquareEl(toSquare);
       movePiece(state, fromSquareEl, toSquareEl, promotion, { isRoom: true, fromServer: true });
+      clearHighlightedLastMoves(state.squares);
+      fromSquareEl.classList.add("highlighted");
+      toSquareEl.classList.add("highlighted");
     }
 
     state.currentTurn = msg.turn;
