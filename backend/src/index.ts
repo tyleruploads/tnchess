@@ -1,57 +1,59 @@
-import express from 'express'
-import type { Request, Response } from 'express';
-import { rateLimit } from 'express-rate-limit';
-import cors from 'cors';
-import { Maia3 } from 'maia3-js';
-import http from 'http';
-import crypto from 'crypto';
-import { WebSocketServer, WebSocket } from 'ws';
-import { Chess } from 'chess.js';
+import express from "express";
+import type { Request, Response } from "express";
+import { rateLimit } from "express-rate-limit";
+import cors from "cors";
+import { Maia3 } from "maia3-js";
+import http from "http";
+import crypto from "crypto";
+import { WebSocketServer, WebSocket } from "ws";
+import { Chess } from "chess.js";
 
 const allowedOrigins = [
-  'https://tnchess.pages.dev',
-  'https://tnchess.dino.icu',
-  'https://tyleruploads.github.io',
-  'http://localhost:3000',
-  'http://localhost:35729',
-  'http://localhost:8000',
+  "https://tnchess.pages.dev",
+  "https://tnchess.dino.icu",
+  "https://tyleruploads.github.io",
+  "http://localhost:3000",
+  "http://localhost:35729",
+  "http://localhost:8000",
 ];
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
-const httpServer = app.listen(PORT, '0.0.0.0', () => {
+const httpServer = app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server is running at http://127.0.0.1:${PORT}`);
 });
 const wss = new WebSocketServer({ server: httpServer });
 
-app.set('trust proxy', 1);
+app.set("trust proxy", 1);
 
-app.use(cors({
-  origin: allowedOrigins,
-}));
+app.use(
+  cors({
+    origin: allowedOrigins,
+  }),
+);
 
 const shortLimiter = rateLimit({
   windowMs: 10 * 1000,
   limit: 20,
-  standardHeaders: 'draft-7',
+  standardHeaders: "draft-7",
   legacyHeaders: false,
-  message: { error: 'No more than 20 requests can be made per 10 seconds. Please try again in a few seconds.' },
+  message: { error: "No more than 20 requests can be made per 10 seconds. Please try again in a few seconds." },
 });
 
 const longLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 1000,
-  standardHeaders: 'draft-7',
+  standardHeaders: "draft-7",
   legacyHeaders: false,
-  message: { error: 'No more than 1000 requests can be made per 15 minutes. Please try again later.' },
+  message: { error: "No more than 1000 requests can be made per 15 minutes. Please try again later." },
 });
 app.use(shortLimiter, longLimiter);
 
-app.use(express.json({ limit: '50kb' }));  // To parse incoming JSON payloads
+app.use(express.json({ limit: "50kb" })); // To parse incoming JSON payloads
 
 const maia = new Maia3({
-  variant: '5m',
+  variant: "5m",
   intraOpNumThreads: 2,
   interOpNumThreads: 1,
   autoBatch: { maxBatchSize: 32, maxWaitMs: 10 },
@@ -69,16 +71,18 @@ interface Game {
   blackSocket: WebSocket | null;
   whiteClaimed: boolean;
   blackClaimed: boolean;
+  whiteDisconnectTimer?: ReturnType<typeof setTimeout> | undefined;
+  blackDisconnectTimer?: ReturnType<typeof setTimeout> | undefined;
 }
 
 interface JoinData {
-  type: 'join';
+  type: "join";
   gameId: string;
   playerToken: string;
 }
 
 interface MoveData {
-  type: 'move';
+  type: "move";
   gameId: string;
   fromSquare: string;
   toSquare: string;
@@ -89,26 +93,26 @@ interface MoveData {
 
 const games = new Map<string, Game>();
 
-app.get('/games/list', async (req: Request, res: Response) => {
+app.get("/games/list", async (req: Request, res: Response) => {
   const gameIds = Array.from(games.keys());
   res.json({ gameIds });
 });
 
-app.post('/games/make', async (req: Request, res: Response) => {
-  const gameId = typeof req.body?.gameId === "string" ? req.body.gameId.trim() : ""; 
+app.post("/games/make", async (req: Request, res: Response) => {
+  const gameId = typeof req.body?.gameId === "string" ? req.body.gameId.trim() : "";
 
   if (!gameId) {
-    res.status(400).json({ error: 'gameId is required' });
+    res.status(400).json({ error: "gameId is required" });
     return;
   }
 
   if (games.has(gameId)) {
-    res.status(400).json({ error: 'Game ID is already in use' });
+    res.status(400).json({ error: "Game ID is already in use" });
     return;
   }
 
-  const whiteToken = crypto.randomBytes(24).toString('hex');
-  const blackToken = crypto.randomBytes(24).toString('hex');
+  const whiteToken = crypto.randomBytes(24).toString("hex");
+  const blackToken = crypto.randomBytes(24).toString("hex");
 
   games.set(gameId, {
     id: gameId,
@@ -121,12 +125,12 @@ app.post('/games/make', async (req: Request, res: Response) => {
     blackClaimed: false,
   });
 
-  res.status(201).json({ gameId: gameId, player: 'white', playerToken: whiteToken });
+  res.status(201).json({ gameId: gameId, player: "white", playerToken: whiteToken });
   return;
 });
 
-app.post('/games/:gameId/join', async (req: Request, res: Response) => {
-  const gameId = typeof req.params.gameId === 'string' ? req.params.gameId : '';
+app.post("/games/:gameId/join", async (req: Request, res: Response) => {
+  const gameId = typeof req.params.gameId === "string" ? req.params.gameId : "";
   const game = games.get(gameId);
   if (!game) {
     res.status(404).json({ error: "Game not found" });
@@ -139,46 +143,50 @@ app.post('/games/:gameId/join', async (req: Request, res: Response) => {
     if (game.whiteSocket && game.whiteSocket.readyState === WebSocket.OPEN) {
       game.whiteSocket.send(
         JSON.stringify({
-          type: 'opponentJoined',
+          type: "opponentJoined",
           gameId: game.id,
-          player: 'black',
+          player: "black",
         }),
       );
     }
 
-    res.status(200).json({ gameId: game.id, player: 'black', playerToken: game.blackToken });
+    res.status(200).json({ gameId: game.id, player: "black", playerToken: game.blackToken });
     return;
   }
 
-  res.status(400).json({ error: 'Game is full' });
+  res.status(400).json({ error: "Game is full" });
   return;
 });
 
-app.post('/maiaPredict', async (req: Request, res: Response) => {
-  const { fen, priorFens, selfElo, temperature, topP } = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+app.post("/maiaPredict", async (req: Request, res: Response) => {
+  const { fen, priorFens, selfElo, temperature, topP } =
+    req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
 
-  if (fen === undefined || typeof fen !== 'string') {
-    res.status(400).json({ error: 'FEN is required and must be a string' });
+  if (fen === undefined || typeof fen !== "string") {
+    res.status(400).json({ error: "FEN is required and must be a string" });
     return;
   }
 
-  if (priorFens !== undefined && (!Array.isArray(priorFens) || !priorFens.every((item: unknown) => typeof item === 'string'))) {
-    res.status(400).json({ error: 'priorFens must be an array of FEN strings' });
+  if (
+    priorFens !== undefined &&
+    (!Array.isArray(priorFens) || !priorFens.every((item: unknown) => typeof item === "string"))
+  ) {
+    res.status(400).json({ error: "priorFens must be an array of FEN strings" });
     return;
   }
 
   if (!Number.isFinite(selfElo)) {
-    res.status(400).json({ error: 'selfElo is required and must be a number' });
+    res.status(400).json({ error: "selfElo is required and must be a number" });
     return;
   }
 
   if (temperature !== undefined && !Number.isFinite(temperature)) {
-    res.status(400).json({ error: 'temperature must be a number' });
+    res.status(400).json({ error: "temperature must be a number" });
     return;
   }
 
   if (topP !== undefined && !Number.isFinite(topP)) {
-    res.status(400).json({ error: 'topP must be a number' });
+    res.status(400).json({ error: "topP must be a number" });
     return;
   }
 
@@ -194,11 +202,9 @@ app.post('/maiaPredict', async (req: Request, res: Response) => {
     res.status(200).json({
       bestMove: result.bestMove,
     });
-
-
   } catch (error) {
     res.status(400).json({
-      error: error instanceof Error ? error.message : 'Invalid chess position or FEN history',
+      error: error instanceof Error ? error.message : "Invalid chess position or FEN history",
     });
   }
 });
@@ -206,46 +212,48 @@ app.post('/maiaPredict', async (req: Request, res: Response) => {
 function handleWebSocketJoin(socket: WebSocket, data: JoinData, games: Map<string, Game>): void {
   const game = games.get(data.gameId);
   if (!game) {
-    socket.send(JSON.stringify({ type: 'error', message: 'Game not found' }));
+    socket.send(JSON.stringify({ type: "error", message: "Game not found" }));
     return;
   }
 
-  let player: 'white' | 'black';
+  let player: "white" | "black";
   if (data.playerToken && data.playerToken === game.whiteToken) {
-    player = 'white';
+    player = "white";
     if (game.whiteSocket && game.whiteSocket !== socket) {
       game.whiteSocket.close();
     }
     game.whiteSocket = socket;
   } else if (data.playerToken && data.playerToken === game.blackToken) {
-    player = 'black';
+    player = "black";
     if (game.blackSocket && game.blackSocket !== socket) {
       game.blackSocket.close();
     }
     game.blackSocket = socket;
   } else {
-    socket.send(JSON.stringify({ type: 'error', message: 'Invalid player token' }));
+    socket.send(JSON.stringify({ type: "error", message: "Invalid player token" }));
     return;
   }
 
   const gameOver = getGameOverData(game.engine);
-  socket.send(JSON.stringify({
-    type: 'joined',
-    gameId: game.id,
-    player: player,
-    fen: game.engine.fen(),
-    turn: game.engine.turn(),
-    isGameOver: gameOver !== null,
-    gameOver,
-  }));
+  socket.send(
+    JSON.stringify({
+      type: "joined",
+      gameId: game.id,
+      player: player,
+      fen: game.engine.fen(),
+      turn: game.engine.turn(),
+      isGameOver: gameOver !== null,
+      gameOver,
+    }),
+  );
 
-  socket.on('close', () => {
-    if (game.whiteSocket && game.whiteSocket !== socket) {
-      game.whiteSocket = null;
-    } else if (game.blackSocket === socket) {
-      game.blackSocket = null;
-    }
-  });
+  if (player === "white" && game.whiteDisconnectTimer) {
+    clearTimeout(game.whiteDisconnectTimer);
+    game.whiteDisconnectTimer = undefined;
+  } else if (player === "black" && game.blackDisconnectTimer) {
+    clearTimeout(game.blackDisconnectTimer);
+    game.blackDisconnectTimer = undefined;
+  }
 }
 
 function movePiece(game: Chess, from: string, to: string, promotion: string | null = null): string | null {
@@ -265,11 +273,11 @@ function notifyBothPlayers(game: Game, data: string): void {
   }
 }
 
-type GameEndReason = 'checkmate' | 'stalemate' | 'threefold repetition' | 'insufficient material' | 'draw';
+type GameEndReason = "checkmate" | "stalemate" | "threefold repetition" | "insufficient material" | "draw";
 
 interface GameOverData {
-  reason: GameEndReason,
-  winner: 'white' | 'black' | null;
+  reason: GameEndReason;
+  winner: "white" | "black" | null;
 }
 
 function getGameOverData(engine: Chess): GameOverData | null {
@@ -278,62 +286,70 @@ function getGameOverData(engine: Chess): GameOverData | null {
   }
 
   if (engine.isCheckmate()) {
-    const winner = engine.turn() === 'w' ? 'black' : 'white';
-    return { reason: 'checkmate', winner };
+    const winner = engine.turn() === "w" ? "black" : "white";
+    return { reason: "checkmate", winner };
   }
 
   if (engine.isStalemate()) {
-    return { reason: 'stalemate', winner: null };
+    return { reason: "stalemate", winner: null };
   }
 
   if (engine.isThreefoldRepetition()) {
-    return { reason: 'threefold repetition', winner: null };
+    return { reason: "threefold repetition", winner: null };
   }
 
   if (engine.isInsufficientMaterial()) {
-    return { reason: 'insufficient material', winner: null };
+    return { reason: "insufficient material", winner: null };
   }
 
-  return { reason: 'draw', winner: null };
+  return { reason: "draw", winner: null };
 }
 
-function handleWebSocketMove(socket: WebSocket, data: MoveData, from: string, to: string, promotion: string | null = null, games: Map<string, Game>): void {
+function handleWebSocketMove(
+  socket: WebSocket,
+  data: MoveData,
+  from: string,
+  to: string,
+  promotion: string | null = null,
+  games: Map<string, Game>,
+): void {
   const game = games.get(data.gameId);
   if (!game) {
-    socket.send(JSON.stringify({ type: 'error', message: 'Game not found' }));
+    socket.send(JSON.stringify({ type: "error", message: "Game not found" }));
     return;
   }
 
-  const playerColor: 'white' | 'black' | null = data.playerToken === game.whiteToken ? 'white' : data.playerToken === game.blackToken ? 'black' : null;
+  const playerColor: "white" | "black" | null =
+    data.playerToken === game.whiteToken ? "white" : data.playerToken === game.blackToken ? "black" : null;
 
   if (!playerColor) {
-    socket.send(JSON.stringify({ type: 'error', message: 'Verification token is invalid' }));
+    socket.send(JSON.stringify({ type: "error", message: "Verification token is invalid" }));
     return;
   }
 
-  const expectedTurn = playerColor === 'white' ? 'w' : 'b';
+  const expectedTurn = playerColor === "white" ? "w" : "b";
 
   if (game.engine.turn() !== expectedTurn) {
-    socket.send(JSON.stringify({ type: 'error', message: 'It is not your turn' }));
+    socket.send(JSON.stringify({ type: "error", message: "It is not your turn" }));
     return;
   }
 
   if (game.engine.isGameOver()) {
-    socket.send(JSON.stringify({ type: 'error', message: 'The game is already over' }));
+    socket.send(JSON.stringify({ type: "error", message: "The game is already over" }));
     return;
   }
 
   const newFen = movePiece(game.engine, from, to, promotion);
 
   if (newFen === null) {
-    socket.send(JSON.stringify({ type: 'error', message: 'Illegal move' }));
+    socket.send(JSON.stringify({ type: "error", message: "Illegal move" }));
     return;
   }
 
   const gameOver = getGameOverData(game.engine);
 
   const dataToSend = JSON.stringify({
-    type: 'move',
+    type: "move",
     gameId: game.id,
     fromSquare: from,
     toSquare: to,
@@ -347,27 +363,90 @@ function handleWebSocketMove(socket: WebSocket, data: MoveData, from: string, to
   notifyBothPlayers(game, dataToSend);
 }
 
-wss.on('connection', (socket) => {
-  socket.on('message', (data) => {
+function findGameWithSocket(
+  games: Map<string, Game>,
+  socket: WebSocket,
+): { game: Game; socketType: string } | undefined {
+  for (const [gameId, game] of games.entries()) {
+    if (game.whiteSocket === socket) return { game, socketType: "whiteSocket" };
+    if (game.blackSocket === socket) return { game, socketType: "blackSocket" };
+  }
+
+  return undefined;
+}
+
+wss.on("connection", (socket) => {
+  socket.on("message", (data) => {
     let parsed: unknown;
     try {
       parsed = JSON.parse(data.toString());
     } catch {
-      socket.send(JSON.stringify({ type: 'error', message: 'Invalid JSON' }));
+      socket.send(JSON.stringify({ type: "error", message: "Invalid JSON" }));
       return;
     }
 
-    if (typeof parsed !== 'object' || parsed === null || !('type' in parsed)) {
-      socket.send(JSON.stringify({ type: 'error', message: 'Missing message type' }));
+    if (typeof parsed !== "object" || parsed === null || !("type" in parsed)) {
+      socket.send(JSON.stringify({ type: "error", message: "Missing message type" }));
       return;
     }
 
     const message = parsed as { type: string };
-    if (message.type === 'join') {
+    if (message.type === "join") {
       handleWebSocketJoin(socket, message as JoinData, games);
-    } else if (message.type === 'move') {
+    } else if (message.type === "move") {
       const moveMsg = message as MoveData;
       handleWebSocketMove(socket, moveMsg, moveMsg.fromSquare, moveMsg.toSquare, moveMsg.promotion ?? null, games);
+    }
+  });
+
+  socket.on("close", () => {
+    const match = findGameWithSocket(games, socket);
+    if (!match) return;
+
+    const { game, socketType } = match;
+
+    const playerColor = socketType === "whiteSocket" ? "white" : "black";
+
+    if (playerColor === "white" && game.whiteSocket === socket) {
+      game.whiteSocket = null;
+    } else if (playerColor === "black" && game.blackSocket === socket) {
+      game.blackSocket = null;
+    }
+
+    const timer = setTimeout(() => {
+      const currentGame = games.get(game.id);
+      if (!currentGame) return;
+
+      console.log(`${playerColor} timed out from a disconnect in game ${currentGame.id}. Removing game.`);
+
+      if (playerColor === "white" && currentGame.whiteSocket === socket) {
+        currentGame.whiteSocket = null;
+      } else if (playerColor === "black" && currentGame.blackSocket === socket) {
+        currentGame.blackSocket = null;
+      }
+
+      const otherSocket = playerColor === "white" ? currentGame.blackSocket : currentGame.whiteSocket;
+
+      if (otherSocket && otherSocket.readyState === WebSocket.OPEN) {
+        otherSocket.send(
+          JSON.stringify({
+            type: "disconnect",
+            message: `Opponent (${playerColor}) has disconnected`,
+          }),
+        );
+      }
+
+      if (currentGame.whiteDisconnectTimer) clearTimeout(currentGame.whiteDisconnectTimer);
+      if (currentGame.blackDisconnectTimer) clearTimeout(currentGame.blackDisconnectTimer);
+      games.delete(game.id);
+    }, 20 * 1000);
+
+    if (playerColor === "white" && game.whiteSocket === null) {
+      game.whiteDisconnectTimer = timer;
+    } else if (playerColor === "black" && game.blackSocket === null) {
+      game.blackDisconnectTimer = timer;
+    } else {
+      clearTimeout(timer);
     }
   });
 });

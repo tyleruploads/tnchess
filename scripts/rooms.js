@@ -36,7 +36,7 @@ async function pullRoomsLoop() {
   try {
     if (!document.hidden) await pullRooms();
   } catch (err) {
-    console.error('Room pulling failed:', err);
+    console.error("Room pulling failed:", err);
   } finally {
     setTimeout(pullRoomsLoop, 5000);
   }

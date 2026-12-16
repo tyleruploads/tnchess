@@ -1,4 +1,4 @@
-import { clearHighlightedLastMoves } from "./ui.js";
+import { clearHighlightedLastMoves, showEndDialog } from "./ui.js";
 
 const wsAddress = "wss://api.tnchess.dino.icu";
 
@@ -82,6 +82,9 @@ socket.addEventListener("message", (event) => {
   } else if (msg.type === "error") {
     turnIndicator.textContent = "WebSocket Error";
     throw Error(msg.message);
+  } else if (msg.type === "disconnect") {
+    turnIndicator.textContent = "Disconnect";
+    showEndDialog("Disconnect", "Tie, due to opponent disconnect!");
   }
 });
 
