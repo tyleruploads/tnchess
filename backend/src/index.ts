@@ -20,8 +20,10 @@ const allowedOrigins = [
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
-const server = http.createServer(app);
-const wss = new WebSocketServer({ server });
+const httpServer = app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server is running at http://127.0.0.1:${PORT}`);
+});
+const wss = new WebSocketServer({ server: httpServer });
 
 app.set('trust proxy', 1);
 
@@ -133,6 +135,17 @@ app.post('/games/:gameId/join', async (req: Request, res: Response) => {
 
   if (!game.blackClaimed) {
     game.blackClaimed = true;
+
+    if (game.whiteSocket && game.whiteSocket.readyState === WebSocket.OPEN) {
+      game.whiteSocket.send(
+        JSON.stringify({
+          type: 'opponentJoined',
+          gameId: game.id,
+          player: 'black',
+        }),
+      );
+    }
+
     res.status(200).json({ gameId: game.id, player: 'black', playerToken: game.blackToken });
     return;
   }
@@ -357,8 +370,4 @@ wss.on('connection', (socket) => {
       handleWebSocketMove(socket, moveMsg, moveMsg.fromSquare, moveMsg.toSquare, moveMsg.promotion ?? null, games);
     }
   });
-});
-
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server is running at http://127.0.0.1:${PORT}`);
 });
