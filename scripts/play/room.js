@@ -186,6 +186,7 @@ function startGame() {
   state.currentTurn = "w";
 
   state.fenHistory = [];
+  state.sanHistory = [];
   initHistory();
   moveList.innerHTML = "";
   state.whiteCapturedPieces = [];
