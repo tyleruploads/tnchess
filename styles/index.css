@@ -80,23 +80,40 @@ h1 {
   margin: 0 auto;
 }
 
+#all-buttons-div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  width: 80vw;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.play-button,
+#room-button {
+  height: 17vh;
+}
+
 .play-button {
-  aspect-ratio: 4 / 3;
   width: 100%;
-  margin-bottom: auto;
   cursor: pointer;
 
   background-color: var(--card);
   color: var(--text-main);
   border: 5px solid var(--border-card);
   border-radius: 12px;
-  padding: 16px;
-  font-size: clamp(1rem, 3vw, 2rem);
+  padding: 10px 16px;
+  font-size: clamp(1rem, 2vw, 1.35rem);
   font-weight: 600;
   transition: all 0.15s ease;
 }
 
-.play-button:hover {
+#room-button {
+  grid-column: 1 / -1;
+}
+
+.play-button:hover,
+#room-button:hover {
   border-color: white;
   background-color: #3d3836;
   transform: translateY(-3px);
