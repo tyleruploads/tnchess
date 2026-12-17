@@ -1,4 +1,5 @@
 import js from "@eslint/js";
+import tseslint from "typescript-eslint";
 import unicorn from "eslint-plugin-unicorn";
 import css from "@eslint/css";
 import html from "@html-eslint/eslint-plugin";
@@ -40,6 +41,19 @@ export default defineConfig([
       "no-else-return": "error",
       "default-case-last": "error",
       "dot-notation": "error",
+    },
+  },
+  {
+    files: ["**/*.ts"],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommendedTypeChecked,
+    ],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      }
     },
   },
   {

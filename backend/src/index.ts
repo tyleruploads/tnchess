@@ -3,9 +3,8 @@ import type { Request, Response } from "express";
 import { rateLimit } from "express-rate-limit";
 import cors from "cors";
 import { Maia3 } from "maia3-js";
-import http from "http";
 import crypto from "crypto";
-import { WebSocketServer, WebSocket } from "ws";
+import { WebSocketServer, WebSocket, RawData } from "ws";
 import { Chess } from "chess.js";
 
 const allowedOrigins = [
@@ -93,13 +92,14 @@ interface MoveData {
 
 const games = new Map<string, Game>();
 
-app.get("/games/list", async (req: Request, res: Response) => {
+app.get("/games/list", (req: Request, res: Response) => {
   const gameIds = Array.from(games.keys());
   res.json({ gameIds });
 });
 
-app.post("/games/make", async (req: Request, res: Response) => {
-  const gameId = typeof req.body?.gameId === "string" ? req.body.gameId.trim() : "";
+app.post("/games/make", (req: Request, res: Response) => {
+  const body = req.body as Record<string, unknown> | undefined;
+  const gameId = typeof body?.gameId === "string" ? body.gameId.trim() : "";
 
   if (!gameId) {
     res.status(400).json({ error: "gameId is required" });
@@ -129,7 +129,7 @@ app.post("/games/make", async (req: Request, res: Response) => {
   return;
 });
 
-app.post("/games/:gameId/join", async (req: Request, res: Response) => {
+app.post("/games/:gameId/join", (req: Request, res: Response) => {
   const gameId = typeof req.params.gameId === "string" ? req.params.gameId : "";
   const game = games.get(gameId);
   if (!game) {
@@ -159,8 +159,9 @@ app.post("/games/:gameId/join", async (req: Request, res: Response) => {
 });
 
 app.post("/maiaPredict", async (req: Request, res: Response) => {
+  const body = req.body as Record<string, unknown> | undefined;
   const { fen, priorFens, selfElo, temperature, topP } =
-    req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
+    body && typeof body === "object" && !Array.isArray(body) ? body : {};
 
   if (fen === undefined || typeof fen !== "string") {
     res.status(400).json({ error: "FEN is required and must be a string" });
@@ -259,7 +260,7 @@ function handleWebSocketJoin(socket: WebSocket, data: JoinData, games: Map<strin
 
 function movePiece(game: Chess, from: string, to: string, promotion: string | null = null): string | null {
   try {
-    const move = game.move(promotion ? { from, to, promotion } : { from, to });
+    game.move(promotion ? { from, to, promotion } : { from, to });
     return game.fen();
   } catch {
     return null;
@@ -368,7 +369,7 @@ function findGameWithSocket(
   games: Map<string, Game>,
   socket: WebSocket,
 ): { game: Game; socketType: string } | undefined {
-  for (const [gameId, game] of games.entries()) {
+  for (const game of games) {
     if (game.whiteSocket === socket) return { game, socketType: "whiteSocket" };
     if (game.blackSocket === socket) return { game, socketType: "blackSocket" };
   }
@@ -376,11 +377,21 @@ function findGameWithSocket(
   return undefined;
 }
 
+function rawDataToString(data: RawData): string {
+  if (Buffer.isBuffer(data)) {
+    return data.toString('utf8');
+  }
+  if (Array.isArray(data)) {
+    return Buffer.concat(data).toString('utf-8');
+  }
+  return Buffer.from(data).toString('utf-8');
+}
+
 wss.on("connection", (socket) => {
   socket.on("message", (data) => {
     let parsed: unknown;
     try {
-      parsed = JSON.parse(data.toString());
+      parsed = JSON.parse(rawDataToString(data));
     } catch {
       socket.send(JSON.stringify({ type: "error", message: "Invalid JSON" }));
       return;
