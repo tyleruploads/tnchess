@@ -241,6 +241,7 @@ function handleWebSocketJoin(socket: WebSocket, data: JoinData, games: Map<strin
       gameId: game.id,
       player: player,
       fen: game.engine.fen(),
+      sanHistory: game.engine.history(),
       turn: game.engine.turn(),
       isGameOver: gameOver !== null,
       gameOver,
