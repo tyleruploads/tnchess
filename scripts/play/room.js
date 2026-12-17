@@ -31,6 +31,48 @@ if (!gameId || !session?.playerToken) {
   throw new Error("Missing gameId or playerToken in sessionStorage");
 }
 
+const state = {
+  chessboardState: null,
+  chessboardDiv: document.getElementById("chessboard"),
+  playerColor: session.player,
+  currentTurn: "w",
+  fullmoveNum: 1,
+  halfmoveClock: 0,
+  castlingRights: {
+    wK: true,
+    wQ: true,
+    bK: true,
+    bQ: true,
+  },
+  enPassantDestination: "",
+  enPassantCapture: "",
+  posHistory: new Map(),
+  fenHistory: [],
+  sanHistory: [],
+  whiteCapturedPieces: [],
+  blackCapturedPieces: [],
+  gameType: "Online Room",
+  result: "*",
+  pgn: "",
+  squares: null,
+  selectedSquare: null,
+  maiaClient: null,
+  maiaBusy: false,
+  MAIA_ELO: 1000,
+  MAIA_TEMPERATURE: 1.0,
+  MAIA_TOP_P: 0.9,
+  useServer: false,
+  whiteInfoBar: document.querySelector(".player-info.white-player"),
+  blackInfoBar: document.querySelector(".player-info.black-player"),
+  turnIndicator: document.querySelector("#turn-indicator > span"),
+  initialSetup: false,
+  hasJoined: false,
+};
+
+const syncReady = new Promise((resolve) => {
+  state.initialSetup = resolve;
+});
+
 const socket = new WebSocket(wsAddress);
 
 socket.addEventListener("open", () => {
@@ -128,44 +170,6 @@ function sendMove(fromSquare, toSquare, promotion = null) {
   socket.send(move);
 }
 
-const state = {
-  chessboardState: null,
-  chessboardDiv: document.getElementById("chessboard"),
-  playerColor: session.player,
-  currentTurn: "w",
-  fullmoveNum: 1,
-  halfmoveClock: 0,
-  castlingRights: {
-    wK: true,
-    wQ: true,
-    bK: true,
-    bQ: true,
-  },
-  enPassantDestination: "",
-  enPassantCapture: "",
-  posHistory: new Map(),
-  fenHistory: [],
-  sanHistory: [],
-  whiteCapturedPieces: [],
-  blackCapturedPieces: [],
-  gameType: "Online Room",
-  result: "*",
-  pgn: "",
-  squares: null,
-  selectedSquare: null,
-  maiaClient: null,
-  maiaBusy: false,
-  MAIA_ELO: 1000,
-  MAIA_TEMPERATURE: 1.0,
-  MAIA_TOP_P: 0.9,
-  useServer: false,
-  whiteInfoBar: document.querySelector(".player-info.white-player"),
-  blackInfoBar: document.querySelector(".player-info.black-player"),
-  turnIndicator: document.querySelector("#turn-indicator > span"),
-  initialSetup: false,
-  hasJoined: false,
-};
-
 exportButton.addEventListener("click", () => {
   FENText.textContent = getFEN(state);
   PGNText.textContent = state.pgn;
@@ -228,9 +232,5 @@ function startGame() {
 
   state.initialSetup?.();
 }
-
-const syncReady = new Promise((resolve) => {
-  state.initialSetup = resolve;
-});
 
 document.addEventListener("DOMContentLoaded", startGame);

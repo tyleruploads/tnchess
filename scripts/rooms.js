@@ -72,9 +72,11 @@ async function pullRooms() {
       roomJoinBtn.disabled = true;
 
       try {
-        const response = await fetch(`${serverAddress}/games/${encodeURIComponent(gameId)}/join`, { method: "POST" });
+        const joinResponse = await fetch(`${serverAddress}/games/${encodeURIComponent(gameId)}/join`, {
+          method: "POST",
+        });
 
-        const data = await response.json().catch(() => ({}));
+        const data = await joinResponse.json().catch(() => ({}));
         if (!response.ok) {
           throw new Error(data.error || `HTTP Error ${response.status} when joining room`);
         }

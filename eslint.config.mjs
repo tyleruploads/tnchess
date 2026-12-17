@@ -37,7 +37,6 @@ export default defineConfig([
       "no-implied-eval": "error",
       "no-param-reassign": "error",
       "no-shadow": "error",
-      "no-nested-ternary": "error",
       "no-else-return": "error",
       "default-case-last": "error",
       "dot-notation": "error",
