@@ -71,14 +71,12 @@ export function setStateFromFEN(state, FEN) {
   };
 
   state.enPassantDestination = enPassantDestination === "-" ? "" : enPassantDestination;
-
-  let enPassantCapture = "";
   if (enPassantDestination) {
     const row = Number(enPassantDestination[1]);
     const column = enPassantDestination[0];
 
-    if (row === 3) enPassantCapture = `${column}4`;
-    if (row === 6) enPassantCapture = `${column}5`;
+    if (row === 3) state.enPassantCapture = `${column}4`;
+    if (row === 6) state.enPassantCapture = `${column}5`;
   }
 
   state.halfmoveClock = halfmove;
