@@ -1,4 +1,4 @@
-import { clearHighlightedLastMoves, showEndDialog } from "./ui.js";
+import { clearHighlightedLastMoves, setMoveTable, showEndDialog } from "./ui.js";
 import { setStateFromFEN } from "./utils.js";
 
 const wsAddress = "wss://api.tnchess.dino.icu";
@@ -63,9 +63,11 @@ socket.addEventListener("message", async (event) => {
     turnIndicator.textContent = `${msg.turn === "w" ? "White" : "Black"} to play`;
     colorIndicator.textContent = `You are ${state.playerColor}`;
     setStateFromFEN(state, msg.fen);
+    state.sanHistory = msg.sanHistory;
     drawBoard(state, sendMove);
     drawPieces(state);
     drawMaterial(state);
+    setMoveTable(state.sanHistory);
     state.hasJoined = true;
     state.squares = document.querySelectorAll(".square");
   } else if (msg.type === "opponentJoined") {

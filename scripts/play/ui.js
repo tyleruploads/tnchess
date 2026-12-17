@@ -222,6 +222,15 @@ export function addToMoveTable(SAN) {
   moveList.appendChild(moveEl);
 }
 
+export function setMoveTable(sanHistory) {
+  const html = new Array(sanHistory.length);
+  for (let i = 0; i < sanHistory.length; i++) {
+    html[i] = `<div class='move'>${sanHistory[i]}<span class='move-number'></span></div>`;
+  }
+
+  moveList.innerHTML = html.join(" ");
+}
+
 export function showEndDialog(title, reason) {
   document.getElementById("game-over-title").textContent = title;
   document.getElementById("game-over-reason").textContent = reason;
