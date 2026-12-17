@@ -62,3 +62,34 @@ h1 {
   color: var(--text-main);
   font-size: clamp(2rem, 6vw, 4rem);
 }
+
+form {
+  background-color: var(--card);
+  padding: 10px;
+  padding-top: 2px;
+}
+
+form p {
+  font-weight: 600;
+}
+
+#rooms-div {
+  width: 80vw;
+}
+
+#rooms-div div {
+  background-color: var(--card);
+  color: var(--text-main);
+  margin: 0 5px 10px 0;
+  padding: 7px;
+
+  display: grid;
+}
+
+#rooms-div div span {
+  grid-column: 1;
+}
+
+#rooms-div div button {
+  grid-column: 9;
+}

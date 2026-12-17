@@ -65,7 +65,7 @@ async function pullRooms() {
     const roomNameSpan = document.createElement("span");
     const roomJoinBtn = document.createElement("button");
 
-    roomNameSpan.textContent = `${gameId}`;
+    roomNameSpan.textContent = `Room: ${gameId}`;
     roomJoinBtn.textContent = "Join!";
 
     roomJoinBtn.addEventListener("click", async () => {
