@@ -1,12 +1,11 @@
 # TNChess
 
-TNChess is a chess website that allows you to practice your chess Over-The-Board (OTB). It uses no frameworks, and has its own move validation system coded completely from scratch in JavaScript, ran right on the frontend.
-
+TNChess is a free online chess website that allows you to play online against a person, Over-The-Board (OTB), or against the Maia3 Chess Bot.
 
 [![GitHub License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/tyleruploads/tnchess/blob/main/LICENSE)
 [![GitHub Issues](https://img.shields.io/github/issues/tyleruploads/tnchess)](https://github.com/tyleruploads/tnchess/issues)
 
-![TNChess displaying the Bishop's Opening](media/hero.png)
+![TNChess opened to a room game displaying a continuation of the Frankenstein-and-Dracula Vienna Game Variation](media/hero.png)
 
 ## Contributing
 
