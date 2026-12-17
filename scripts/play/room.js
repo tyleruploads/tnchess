@@ -115,17 +115,17 @@ function canLocalPlayerMove() {
 function sendMove(fromSquare, toSquare, promotion = null) {
   if (!canLocalPlayerMove()) return;
 
-  socket.send(
-    JSON.stringify({
-      type: "move",
-      gameId: session.gameId,
-      fromSquare,
-      toSquare,
-      promotion,
-      playerColor: session.player,
-      playerToken: session.playerToken,
-    }),
-  );
+  const move = JSON.stringify({
+    type: "move",
+    gameId: session.gameId,
+    fromSquare,
+    toSquare,
+    promotion,
+    playerColor: session.player,
+    playerToken: session.playerToken,
+  });
+
+  socket.send(move);
 }
 
 const state = {

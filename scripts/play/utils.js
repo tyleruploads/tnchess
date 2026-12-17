@@ -11,7 +11,7 @@ export const PIECE_VALUES = {
 
 export function getPieceHTML(pieceCode) {
   const pieceColorClass = getPieceColorClass(pieceCode);
-  return `<img src="/assets/pieces/${pieceCode}.svg" class="piece ${pieceColorClass}" draggable="false" />`;
+  return `<img src="/assets/pieces/${pieceCode.charAt(0).toUpperCase() + pieceCode.charAt(1)}.svg" class="piece ${pieceColorClass}" draggable="false" />`;
 }
 
 export function getTotalPoints(chessboardState, color) {
@@ -170,7 +170,7 @@ export function recordMoveAndHandleReps(state, SAN) {
   return count >= 3;
 }
 
-export function toSAN(state, fromSquare, fromPieceCode, toSquare, isCapture, isCastle = false) {
+export function toSAN(state, fromSquare, fromPieceCode, toSquare, isCapture, isCastle = false, promotionPiece) {
   const fromSquareCode = fromSquare.getAttribute("data-notation");
   const toSquareCode = toSquare.getAttribute("data-notation");
 
@@ -180,6 +180,7 @@ export function toSAN(state, fromSquare, fromPieceCode, toSquare, isCapture, isC
   const pieceType = fromPieceCode[0];
   const prefix = pieceType === "P" ? (isCapture && fromSquareCode[0]) || "" : pieceType;
   const captureSign = isCapture ? "x" : "";
+  const promotion = promotionPiece ? `=${promotionPiece}` : "";
   const suffix = (isCheckmate(state, state.currentTurn) && "#") || (isCheck(state, state.currentTurn) && "+") || "";
 
   if (isCastle) {
@@ -188,7 +189,7 @@ export function toSAN(state, fromSquare, fromPieceCode, toSquare, isCapture, isC
     return (isKingside ? "O-O" : "O-O-O") + suffix;
   }
 
-  return prefix + captureSign + toSquareCode + suffix;
+  return prefix + captureSign + toSquareCode + promotion + suffix;
 }
 
 export function toPGNDate(date = new Date()) {

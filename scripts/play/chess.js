@@ -281,7 +281,7 @@ export function getPromotionChoice(state) {
     };
 
     const onButtonClick = (event) => {
-      const piece = event.currentTarget.getAttribute("data-piece");
+      const piece = event.currentTarget.getAttribute("data-piece").toUpperCase();
 
       buttons.forEach((btn) => {
         btn.removeEventListener("click", onButtonClick);
@@ -320,19 +320,18 @@ export async function movePiece(
   const fromSquareNotation = getNotation(fromRow, fromCol);
   const toSquareNotation = getNotation(toRow, toCol);
 
-  if (isRoom && !fromServer && typeof onMove === "function") {
-    onMove(fromSquareNotation, toSquareNotation, aiPromotion ?? null);
-  }
-
   const isCastle = isValidCastle(fromRow, fromCol, toRow, toCol, state, fromPieceColor);
+
+  let promotionPiece = "";
 
   if (isCastle) {
     applyCastle(state, fromRow, fromCol, toRow, toCol);
     state.enPassantCapture = "";
     state.enPassantDestination = "";
   } else if (fromPieceType === "P" && (fromPieceColor === "w" ? toRow === 0 : toRow === 7)) {
-    const promotionChoice = aiPromotion || (await getPromotionChoice(state));
-    const promotionPieceCode = `${promotionChoice}${fromPieceColor}`;
+    promotionPiece = aiPromotion || (await getPromotionChoice(state));
+    console.log(promotionPiece);
+    const promotionPieceCode = `${promotionPiece}${fromPieceColor}`;
 
     if (toPieceCode) {
       const toPieceType = toPieceCode.charAt(0);
@@ -391,12 +390,16 @@ export async function movePiece(
   drawPieces(state);
   drawMaterial(state);
 
+  if (isRoom && !fromServer && typeof onMove === "function") {
+    onMove(fromSquareNotation, toSquareNotation, promotionPiece?.toLowerCase() ?? null);
+  }
+
   if (state.currentTurn === "b") {
     state.fullmoveNum++;
   }
 
   state.currentTurn = state.currentTurn === "w" ? "b" : "w";
-  const SAN = toSAN(state, fromSquare, fromPieceCode, toSquare, isCapture, isCastle);
+  const SAN = toSAN(state, fromSquare, fromPieceCode, toSquare, isCapture, isCastle, promotionPiece);
   state.sanHistory.push(SAN);
 
   state.fenHistory.push(getFEN(state));
