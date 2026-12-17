@@ -42,7 +42,6 @@ export function setStateFromFEN(state, FEN) {
     if (col === 0) strIdx = 0;
 
     const char = rows[row][strIdx++];
-    console.log(char);
 
     if (!isNaN(char)) {
       const skip = Number(char);
