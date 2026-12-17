@@ -26,6 +26,66 @@ export function getTotalPoints(chessboardState, color) {
   return points;
 }
 
+export function setStateFromFEN(state, FEN) {
+  const parts = FEN.split(" ");
+  const boardPart = parts[0];
+  const board = Array.from({ length: 8 }, () => Array(8).fill(""));
+
+  const rows = boardPart.split("/");
+
+  let strIdx = 0;
+
+  for (let square = 0; square < 64; square++) {
+    const row = Math.floor(square / 8);
+    const col = square % 8;
+
+    if (col === 0) strIdx = 0;
+
+    const char = rows[row][strIdx++];
+    console.log(char);
+
+    if (!isNaN(char)) {
+      const skip = Number(char);
+      square += skip - 1;
+      continue;
+    }
+
+    const color = /^[A-Z]$/.test(char) ? "w" : "b";
+    board[row][col] = `${char.toUpperCase()}${color}`;
+  }
+
+  state.chessboardState = board;
+
+  const activeColor = parts[1];
+  const castling = parts[2] || "-";
+  const enPassantDestination = parts[3] || "-";
+  const halfmove = parts[4];
+  const fullmove = parts[5];
+
+  state.currentTurn = activeColor;
+
+  state.castlingRights = {
+    wk: castling.includes("K"),
+    wQ: castling.includes("Q"),
+    bK: castling.includes("k"),
+    bQ: castling.includes("q"),
+  };
+
+  state.enPassantDestination = enPassantDestination === "-" ? "" : enPassantDestination;
+
+  let enPassantCapture = "";
+  if (enPassantDestination) {
+    const row = Number(enPassantDestination[1]);
+    const column = enPassantDestination[0];
+
+    if (row === 3) enPassantCapture = `${column}4`;
+    if (row === 6) enPassantCapture = `${column}5`;
+  }
+
+  state.halfmoveClock = halfmove;
+  state.fullmoveNum = fullmove;
+}
+
 export function getFEN(state) {
   let FEN = "";
 

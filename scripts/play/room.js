@@ -1,4 +1,5 @@
 import { clearHighlightedLastMoves, showEndDialog } from "./ui.js";
+import { setStateFromFEN } from "./utils.js";
 
 const wsAddress = "wss://api.tnchess.dino.icu";
 
@@ -52,14 +53,21 @@ function getSquareEl(notation) {
   return document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
 }
 
-socket.addEventListener("message", (event) => {
+socket.addEventListener("message", async (event) => {
   const msg = JSON.parse(event.data);
 
   if (msg.type === "joined") {
+    await syncReady;
     state.playerColor = msg.player || session.player;
     state.currentTurn = msg.turn;
     turnIndicator.textContent = `${msg.turn === "w" ? "White" : "Black"} to play`;
     colorIndicator.textContent = `You are ${state.playerColor}`;
+    setStateFromFEN(state, msg.fen);
+    drawBoard(state, sendMove);
+    drawPieces(state);
+    drawMaterial(state);
+    state.hasJoined = true;
+    state.squares = document.querySelectorAll(".square");
   } else if (msg.type === "opponentJoined") {
     turnIndicator.textContent = `${state.currentTurn === "w" ? "White" : "Black"} to play`;
     colorIndicator.textContent = `You are ${state.playerColor}`;
@@ -152,9 +160,9 @@ const state = {
   whiteInfoBar: document.querySelector(".player-info.white-player"),
   blackInfoBar: document.querySelector(".player-info.black-player"),
   turnIndicator: document.querySelector("#turn-indicator > span"),
+  initialSetup: false,
+  hasJoined: false,
 };
-
-document.addEventListener("DOMContentLoaded", startGame);
 
 exportButton.addEventListener("click", () => {
   FENText.textContent = getFEN(state);
@@ -169,6 +177,8 @@ function initHistory() {
 }
 
 function startGame() {
+  if (state.hasJoined) return;
+
   state.chessboardState = [
     ["Rb", "Nb", "Bb", "Qb", "Kb", "Bb", "Nb", "Rb"],
     Array(8).fill("Pb"),
@@ -213,4 +223,12 @@ function startGame() {
   turnIndicator.textContent = "White to Move";
 
   state.squares = document.querySelectorAll(".square");
+
+  state.initialSetup?.();
 }
+
+const syncReady = new Promise((resolve) => {
+  state.initialSetup = resolve;
+});
+
+document.addEventListener("DOMContentLoaded", startGame);
