@@ -7,7 +7,7 @@ import globals from "globals";
 import { defineConfig } from "eslint/config";
 
 export default defineConfig([
-  { ignores: ["node_modules/**", "scripts/maia3.js", "scripts/ort/**"] },
+  { ignores: ["node_modules/**", "scripts/maia3.js", "scripts/ort/**", "backend/dist/**"] },
   {
     files: ["**/*.js"],
     plugins: { js, unicorn },
