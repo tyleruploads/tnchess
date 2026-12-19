@@ -114,6 +114,14 @@ socket.addEventListener("message", async (event) => {
     setMoveTable(state.sanHistory);
     state.hasJoined = true;
     state.squares = document.querySelectorAll(".square");
+
+    if (msg.lastFromSquare && msg.lastToSquare) {
+      const fromSquare = getSquareEl(msg.lastFromSquare);
+      const toSquare = getSquareEl(msg.lastToSquare);
+
+      fromSquare.classList.add("highlighted");
+      toSquare.classList.add("highlighted");
+    }
   } else if (msg.type === "opponentJoined") {
     turnIndicator.textContent = `${state.currentTurn === "w" ? "White" : "Black"} to play`;
     colorIndicator.textContent = `You are ${state.playerColor}`;
