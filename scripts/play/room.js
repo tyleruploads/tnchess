@@ -34,6 +34,8 @@ if (!gameId || !session?.playerToken) {
 const state = {
   chessboardState: null,
   chessboardDiv: document.getElementById("chessboard"),
+  white: "Anonymous",
+  black: "Anonymous",
   playerColor: session.player,
   currentTurn: "w",
   fullmoveNum: 1,

@@ -204,12 +204,13 @@ export function buildPGN(state) {
   PGN += '[Site "TNChess"]\n';
   PGN += `[Date "${toPGNDate()}"]\n`;
   PGN += '[Round "?"]\n';
-  PGN += '[White "Anonymous"]\n';
-  PGN += `[Black "${state.gameType === "OTB" ? "Anonymous" : `Maia3 ${state.MAIA_ELO}`}"]\n`;
+  PGN += `[White "${state.white}"]\n`;
+  PGN += `[Black "${state.black}"]\n`;
   PGN += `[Result "${state.result}"]\n`;
   PGN += `[Mode "${state.gameType}"]\n`;
 
   if (state.gameType === "AI") {
+    PGN += `[BotElo "${state.MAIA_ELO}"]\n`;
     PGN += `[BotTemperature "${state.MAIA_TEMPERATURE}"]\n`;
     PGN += `[BotTopP "${state.MAIA_TOP_P}"]\n`;
   }

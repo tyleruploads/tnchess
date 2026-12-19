@@ -21,6 +21,8 @@ const PGNText = document.querySelector("#pgn-text");
 const state = {
   chessboardState: null,
   chessboardDiv: document.getElementById("chessboard"),
+  white: "Anonymous",
+  black: "Maia3",
   currentTurn: "w",
   fullmoveNum: 1,
   halfmoveClock: 0,
