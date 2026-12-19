@@ -1,5 +1,13 @@
-import { validateMove, movePiece } from "./chess.js";
-import { PIECE_VALUES, getNotation, getPieceHTML, getTotalPoints } from "./utils.js";
+import {
+  validateMove,
+  movePiece,
+  findKing,
+  isSquareAttacked,
+  isStalemate,
+  isThreefoldRepetition,
+  isCheckmate,
+} from "./chess.js";
+import { PIECE_VALUES, getNotation, getPieceHTML, getTotalPoints, buildPGN } from "./utils.js";
 
 const moveList = document.getElementById("moves");
 
@@ -235,4 +243,67 @@ export function showEndDialog(title, reason) {
   document.getElementById("game-over-title").textContent = title;
   document.getElementById("game-over-reason").textContent = reason;
   document.getElementById("game-over-dialog").showModal();
+}
+
+export function displayEndOfGameConditions(state) {
+  document.querySelectorAll(".square.in-check").forEach((sq) => {
+    sq.classList.remove("in-check");
+  });
+
+  const kingPos = findKing(state.chessboardState, state.currentTurn);
+  const attackerColor = state.currentTurn === "w" ? "b" : "w";
+
+  if (kingPos && isSquareAttacked(state.chessboardState, kingPos.row, kingPos.col, attackerColor)) {
+    const kingSquare = document.querySelector(`[data-row="${kingPos.row}"][data-col="${kingPos.col}"]`);
+    if (kingSquare) {
+      kingSquare.classList.add("in-check");
+    }
+  }
+
+  if (isCheckmate(state, state.currentTurn)) {
+    showEndDialog("Checkmate!", `${attackerColor === "w" ? "White" : "Black"} wins!`);
+
+    state.whiteInfoBar.classList.remove("active");
+    state.blackInfoBar.classList.remove("active");
+
+    state.turnIndicator.textContent = "Checkmate!";
+
+    state.result = attackerColor === "w" ? "1-0" : "0-1";
+    state.pgn = buildPGN(state);
+
+    return true;
+  }
+
+  if (isStalemate(state)) {
+    showEndDialog("Stalemate!", "It's a tie!");
+
+    state.whiteInfoBar.classList.remove("active");
+    state.blackInfoBar.classList.remove("active");
+
+    state.turnIndicator.textContent = "Stalemate!";
+
+    state.result = "1/2-1/2";
+    state.pgn = buildPGN(state);
+
+    return true;
+  }
+
+  if (isThreefoldRepetition(state)) {
+    showEndDialog(
+      "Threefold Repetition!",
+      "The same position has occurred three times throughout entire the game! It is a tie!",
+    );
+
+    state.whiteInfoBar.classList.remove("active");
+    state.blackInfoBar.classList.remove("active");
+
+    state.turnIndicator.textContent = "Threefold Repetition!";
+
+    state.result = "1/2-1/2";
+    state.pgn = buildPGN(state);
+
+    return true;
+  }
+
+  return false;
 }

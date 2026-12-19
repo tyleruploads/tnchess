@@ -1,5 +1,4 @@
 import { isCheck, isCheckmate } from "./chess.js";
-import { addToMoveTable } from "./ui.js";
 
 export const PIECE_VALUES = {
   P: 1,
@@ -155,17 +154,6 @@ export function getPosString(chessboardState, currentTurn, castlingRights) {
   const boardStr = chessboardState.map((row) => row.map((cell) => cell || ".").join("")).join("/");
   const castlingRightsStr = Object.values(castlingRights).map(Number).join("");
   return `${boardStr} ${currentTurn} ${castlingRightsStr}`;
-}
-
-export function recordMoveAndHandleReps(state, SAN) {
-  addToMoveTable(SAN);
-
-  const currentPosStr = getPosString(state.chessboardState, state.currentTurn, state.castlingRights);
-  const count = (state.posHistory.get(currentPosStr) || 0) + 1;
-
-  state.posHistory.set(currentPosStr, count);
-
-  return count >= 3;
 }
 
 export function toSAN(state, fromSquare, fromPieceCode, toSquare, isCapture, isCastle = false, promotionPiece) {

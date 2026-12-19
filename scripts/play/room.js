@@ -1,4 +1,4 @@
-import { clearHighlightedLastMoves, setMoveTable, showEndDialog } from "./ui.js";
+import { clearHighlightedLastMoves, setMoveTable, displayEndOfGameConditions, showEndDialog } from "./ui.js";
 import { setStateFromFEN } from "./utils.js";
 
 const wsAddress = "wss://api.tnchess.dino.icu";
@@ -122,6 +122,8 @@ socket.addEventListener("message", async (event) => {
       fromSquare.classList.add("highlighted");
       toSquare.classList.add("highlighted");
     }
+
+    displayEndOfGameConditions(state);
   } else if (msg.type === "opponentJoined") {
     turnIndicator.textContent = `${state.currentTurn === "w" ? "White" : "Black"} to play`;
     colorIndicator.textContent = `You are ${state.playerColor}`;
@@ -141,6 +143,8 @@ socket.addEventListener("message", async (event) => {
     }
 
     state.currentTurn = msg.turn;
+
+    displayEndOfGameConditions(state);
   } else if (msg.type === "error") {
     turnIndicator.textContent = "WebSocket Error";
     throw Error(msg.message);

@@ -1,8 +1,15 @@
-import { drawPiece, drawPieces, drawMaterial, showEndDialog, clearHighlightedMoves } from "./ui.js";
-import { getNotation, getFEN, toSAN, buildPGN, recordMoveAndHandleReps } from "./utils.js";
+import {
+  drawPiece,
+  drawPieces,
+  drawMaterial,
+  addToMoveTable,
+  clearHighlightedMoves,
+  displayEndOfGameConditions,
+} from "./ui.js";
+import { getNotation, getFEN, getPosString, toSAN, buildPGN } from "./utils.js";
 import { makeMaiaMove } from "./aiOpponent.js";
 
-function findKing(chessboardState, color) {
+export function findKing(chessboardState, color) {
   const kingCode = `K${color}`;
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
@@ -26,7 +33,7 @@ function isBlocked(chessboardState, fromRow, fromCol, toRow, toCol) {
   ).some(Boolean);
 }
 
-function isSquareAttacked(chessboardState, row, col, enemyColor) {
+export function isSquareAttacked(chessboardState, row, col, enemyColor) {
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
       const pieceCode = chessboardState[r][c];
@@ -95,6 +102,13 @@ export function isStalemate(state) {
   }
 
   return true;
+}
+
+export function isThreefoldRepetition(state) {
+  const currentPosStr = getPosString(state.chessboardState, state.currentTurn, state.castlingRights);
+  const count = (state.posHistory.get(currentPosStr) || 0) + 1;
+  state.posHistory.set(currentPosStr, count);
+  return count >= 3;
 }
 
 function canPieceAttack(chessboardState, fromRow, fromCol, toRow, toCol) {
@@ -329,8 +343,7 @@ export async function movePiece(
     state.enPassantCapture = "";
     state.enPassantDestination = "";
   } else if (fromPieceType === "P" && (fromPieceColor === "w" ? toRow === 0 : toRow === 7)) {
-    promotionPiece = aiPromotion || (await getPromotionChoice(state));
-    console.log(promotionPiece);
+    promotionPiece = aiPromotion || (await getPromotionChoice(state)).toUpperCase();
     const promotionPieceCode = `${promotionPiece}${fromPieceColor}`;
 
     if (toPieceCode) {
@@ -403,7 +416,7 @@ export async function movePiece(
   state.sanHistory.push(SAN);
 
   state.fenHistory.push(getFEN(state));
-  const threefoldRepetition = recordMoveAndHandleReps(state, SAN);
+  addToMoveTable(SAN);
 
   if (toPieceCode || fromPieceType === "P") {
     state.halfmoveClock = 0;
@@ -411,63 +424,9 @@ export async function movePiece(
     state.halfmoveClock++;
   }
 
-  document.querySelectorAll(".square.in-check").forEach((sq) => {
-    sq.classList.remove("in-check");
-  });
-
-  const kingPos = findKing(state.chessboardState, state.currentTurn);
-  const attackerColor = state.currentTurn === "w" ? "b" : "w";
-
-  if (kingPos && isSquareAttacked(state.chessboardState, kingPos.row, kingPos.col, attackerColor)) {
-    const kingSquare = document.querySelector(`[data-row="${kingPos.row}"][data-col="${kingPos.col}"]`);
-    if (kingSquare) {
-      kingSquare.classList.add("in-check");
-    }
-  }
-
-  if (isCheckmate(state, state.currentTurn)) {
-    showEndDialog("Checkmate!", `${attackerColor === "w" ? "White" : "Black"} wins!`);
-
-    state.whiteInfoBar.classList.remove("active");
-    state.blackInfoBar.classList.remove("active");
-
-    state.turnIndicator.textContent = "Checkmate!";
-
-    state.result = attackerColor === "w" ? "1-0" : "0-1";
-    state.pgn = buildPGN(state);
-
-    return;
-  }
-
-  if (isStalemate(state)) {
-    showEndDialog("Stalemate!", "It's a tie!");
-
-    state.whiteInfoBar.classList.remove("active");
-    state.blackInfoBar.classList.remove("active");
-
-    state.turnIndicator.textContent = "Stalemate!";
-
-    state.result = "1/2-1/2";
-    state.pgn = buildPGN(state);
-
-    return;
-  }
-
-  if (threefoldRepetition) {
-    showEndDialog(
-      "Threefold Repetition!",
-      "The same position has occurred three times throughout entire the game! It is a tie!",
-    );
-
-    state.whiteInfoBar.classList.remove("active");
-    state.blackInfoBar.classList.remove("active");
-
-    state.turnIndicator.textContent = "Threefold Repetition!";
-
-    state.result = "1/2-1/2";
-    state.pgn = buildPGN(state);
-
-    return;
+  if (!fromServer) {
+    const gameOver = displayEndOfGameConditions(state);
+    if (gameOver) return;
   }
 
   const indicatorText = state.currentTurn === "w" ? "White to Move" : "Black to Move";
