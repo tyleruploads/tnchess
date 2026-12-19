@@ -52,7 +52,8 @@ app.use(shortLimiter, longLimiter);
 
 app.use(express.json({ limit: "50kb" })); // To parse incoming JSON payloads
 
-const BANNED_UNICODE_RE = /[\p{Cc}\p{Cf}\p{Mn}\p{Me}\p{Mc}\p{Co}\p{Cn}\u2800\u3164\uFB50-\uFDFF\u0640<>\u2329\u232A\u27E8\u27E9\u3008\u3009\uFF1C\uFF1E"'`&#|\/\\\u115F\u1160\uFFA0\u303F\u102A\u0BF5\u0Bf8\u2E3A\u2E3B\uA9C1\uA9C5\uFF02\uFF07\uFF0F\uFF3C]|[^\S ]/u;
+const BANNED_UNICODE_RE =
+  /[\p{Cc}\p{Cf}\p{Mn}\p{Me}\p{Mc}\p{Co}\p{Cn}\u2800\u3164\uFB50-\uFDFF\u0640<>\u2329\u232A\u27E8\u27E9\u3008\u3009\uFF1C\uFF1E"'`&#|\/\\\u115F\u1160\uFFA0\u303F\u102A\u0BF5\u0Bf8\u2E3A\u2E3B\uA9C1\uA9C5\uFF02\uFF07\uFF0F\uFF3C]|[^\S ]/u;
 
 const TextSchema = z
   .string()
@@ -60,7 +61,8 @@ const TextSchema = z
   .min(1)
   .max(100)
   .superRefine((val, ctx) => {
-    if (BANNED_UNICODE_RE.test(val.normalize("NFC"))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Text fails unicode check" });
+    if (BANNED_UNICODE_RE.test(val.normalize("NFC")))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Text fails unicode check" });
 
     if (!val.length) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Text cannot be empty" });
   });
@@ -138,7 +140,7 @@ app.post("/games/make", (req: Request, res: Response) => {
   }
 
   if (!text) {
-    res.status(400).json({ error: 'Text validator function did not return cleaned text' });
+    res.status(400).json({ error: "Text validator function did not return cleaned text" });
     return;
   }
 
@@ -214,17 +216,17 @@ app.post("/maiaPredict", async (req: Request, res: Response) => {
     return;
   }
 
-  if (!Number.isFinite(selfElo)) {
+  if (typeof selfElo !== "number" || !Number.isFinite(selfElo)) {
     res.status(400).json({ error: "selfElo is required and must be a number" });
     return;
   }
 
-  if (temperature !== undefined && !Number.isFinite(temperature)) {
+  if (temperature !== undefined && (typeof temperature !== "number" || !Number.isFinite(temperature))) {
     res.status(400).json({ error: "temperature must be a number" });
     return;
   }
 
-  if (topP !== undefined && !Number.isFinite(topP)) {
+  if (topP !== undefined && (typeof topP !== "number" || !Number.isFinite(topP))) {
     res.status(400).json({ error: "topP must be a number" });
     return;
   }
@@ -232,7 +234,7 @@ app.post("/maiaPredict", async (req: Request, res: Response) => {
   try {
     const result = await maia.predict({
       fen: fen,
-      priorFens: priorFens,
+      priorFens: priorFens ?? [],
       selfElo: selfElo,
       temperature: temperature ?? 0,
       topP: topP ?? 0.9,
@@ -407,7 +409,7 @@ function findGameWithSocket(
   games: Map<string, Game>,
   socket: WebSocket,
 ): { game: Game; socketType: string } | undefined {
-  for (const game of games) {
+  for (const game of games.values()) {
     if (game.whiteSocket === socket) return { game, socketType: "whiteSocket" };
     if (game.blackSocket === socket) return { game, socketType: "blackSocket" };
   }
@@ -417,12 +419,12 @@ function findGameWithSocket(
 
 function rawDataToString(data: RawData): string {
   if (Buffer.isBuffer(data)) {
-    return data.toString('utf8');
+    return data.toString("utf8");
   }
   if (Array.isArray(data)) {
-    return Buffer.concat(data).toString('utf-8');
+    return Buffer.concat(data).toString("utf-8");
   }
-  return Buffer.from(data).toString('utf-8');
+  return Buffer.from(data).toString("utf-8");
 }
 
 wss.on("connection", (socket) => {
