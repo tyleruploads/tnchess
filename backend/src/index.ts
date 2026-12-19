@@ -275,6 +275,8 @@ function handleWebSocketJoin(socket: WebSocket, data: JoinData, games: Map<strin
     return;
   }
 
+  const lastMove = game.engine.history({ verbose: true }).at(-1);
+
   const gameOver = getGameOverData(game.engine);
   socket.send(
     JSON.stringify({
@@ -283,6 +285,8 @@ function handleWebSocketJoin(socket: WebSocket, data: JoinData, games: Map<strin
       player: player,
       fen: game.engine.fen(),
       sanHistory: game.engine.history(),
+      lastFromSquare: lastMove ? lastMove.from : null,
+      lastToSquare: lastMove ? lastMove.to : null,
       turn: game.engine.turn(),
       isGameOver: gameOver !== null,
       gameOver,
