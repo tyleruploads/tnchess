@@ -4,8 +4,9 @@ import { rateLimit } from "express-rate-limit";
 import cors from "cors";
 import { Maia3 } from "maia3-js";
 import crypto from "crypto";
-import { WebSocketServer, WebSocket, RawData } from "ws";
+import { WebSocketServer, WebSocket, type RawData } from "ws";
 import { Chess } from "chess.js";
+import { z } from "zod";
 
 const allowedOrigins = [
   "https://tnchess.pages.dev",
@@ -51,6 +52,19 @@ app.use(shortLimiter, longLimiter);
 
 app.use(express.json({ limit: "50kb" })); // To parse incoming JSON payloads
 
+const BANNED_UNICODE_RE = /[\p{Cc}\p{Cf}\p{Mn}\p{Me}\p{Mc}\p{Co}\p{Cn}\u2800\u3164\uFB50-\uFDFF\u0640<>\u2329\u232A\u27E8\u27E9\u3008\u3009\uFF1C\uFF1E"'`&#|\/\\\u115F\u1160\uFFA0\u303F\u102A\u0BF5\u0Bf8\u2E3A\u2E3B\uA9C1\uA9C5\uFF02\uFF07\uFF0F\uFF3C]|[^\S ]/u;
+
+const TextSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(100)
+  .superRefine((val, ctx) => {
+    if (BANNED_UNICODE_RE.test(val.normalize("NFC"))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Text fails unicode check" });
+
+    if (!val.length) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Text cannot be empty" });
+  });
+
 const maia = new Maia3({
   variant: "5m",
   intraOpNumThreads: 2,
@@ -90,6 +104,16 @@ interface MoveData {
   playerToken: string;
 }
 
+function checkText(text: unknown) {
+  const result = TextSchema.safeParse(text);
+
+  if (!result.success) {
+    return { valid: false, text: result.error.issues[0]?.message ?? "The text provided does not pass validation" };
+  }
+
+  return { valid: true, text: result.data };
+}
+
 const games = new Map<string, Game>();
 
 app.get("/games/list", (req: Request, res: Response) => {
@@ -99,12 +123,26 @@ app.get("/games/list", (req: Request, res: Response) => {
 
 app.post("/games/make", (req: Request, res: Response) => {
   const body = req.body as Record<string, unknown> | undefined;
-  const gameId = typeof body?.gameId === "string" ? body.gameId.trim() : "";
+  const rawGameId = typeof body?.gameId === "string" ? body.gameId.trim() : "";
 
-  if (!gameId) {
+  if (!rawGameId) {
     res.status(400).json({ error: "gameId is required" });
     return;
   }
+
+  const { valid, text } = checkText(rawGameId);
+
+  if (!valid) {
+    res.status(400).json({ error: `Text does not pass validation: ${text}` });
+    return;
+  }
+
+  if (!text) {
+    res.status(400).json({ error: 'Text validator function did not return cleaned text' });
+    return;
+  }
+
+  const gameId = text;
 
   if (games.has(gameId)) {
     res.status(400).json({ error: "Game ID is already in use" });
