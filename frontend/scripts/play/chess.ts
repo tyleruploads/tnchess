@@ -282,9 +282,8 @@ export function updateCastlingRights(state, from, to) {
   if (from === "h8" || to === "h8") state.castlingRights.bK = false;
   if (from === "a8" || to === "a8") state.castlingRights.bQ = false;
 }
-
-export function getPromotionChoice(state) {
-  const dialog = document.getElementById("pawn-promotion-dialog");
+export function getPromotionChoice(state): Promise<"q" | "r" | "b" | "n"> {
+  const dialog = document.getElementById("pawn-promotion-dialog") as HTMLDialogElement;
   dialog.showModal();
 
   return new Promise((resolve) => {

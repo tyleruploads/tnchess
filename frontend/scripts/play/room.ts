@@ -1,5 +1,6 @@
 import { clearHighlightedLastMoves, setMoveTable, displayEndOfGameConditions, showEndDialog } from "./ui.js";
 import { setStateFromFEN } from "./utils.js";
+import { createRoomGameState } from "./state";
 
 const wsAddress = "wss://api.tnchess.dino.icu";
 
@@ -19,7 +20,7 @@ const turnIndicator = document.querySelector("#turn-indicator > span");
 const colorIndicator = document.querySelector("#color-indicator > span");
 
 const exportButton = document.querySelector("#export-button");
-const exportDialog = document.querySelector("#export-dialog");
+const exportDialog = document.querySelector("#export-dialog") as HTMLDialogElement;
 const FENText = document.querySelector("#fen-text");
 const PGNText = document.querySelector("#pgn-text");
 
@@ -31,45 +32,7 @@ if (!gameId || !session?.playerToken) {
   throw new Error("Missing gameId or playerToken in sessionStorage");
 }
 
-const state = {
-  chessboardState: null,
-  chessboardDiv: document.getElementById("chessboard"),
-  white: "Anonymous",
-  black: "Anonymous",
-  playerColor: session.player,
-  currentTurn: "w",
-  fullmoveNum: 1,
-  halfmoveClock: 0,
-  castlingRights: {
-    wK: true,
-    wQ: true,
-    bK: true,
-    bQ: true,
-  },
-  enPassantDestination: "",
-  enPassantCapture: "",
-  posHistory: new Map(),
-  fenHistory: [],
-  sanHistory: [],
-  whiteCapturedPieces: [],
-  blackCapturedPieces: [],
-  gameType: "Online Room",
-  result: "*",
-  pgn: "",
-  squares: null,
-  selectedSquare: null,
-  maiaClient: null,
-  maiaBusy: false,
-  MAIA_ELO: 1000,
-  MAIA_TEMPERATURE: 1.0,
-  MAIA_TOP_P: 0.9,
-  useServer: false,
-  whiteInfoBar: document.querySelector(".player-info.white-player"),
-  blackInfoBar: document.querySelector(".player-info.black-player"),
-  turnIndicator: document.querySelector("#turn-indicator > span"),
-  initialSetup: false,
-  hasJoined: false,
-};
+const state = createRoomGameState();
 
 const syncReady = new Promise((resolve) => {
   state.initialSetup = resolve;
@@ -113,7 +76,7 @@ socket.addEventListener("message", async (event) => {
     drawMaterial(state);
     setMoveTable(state.sanHistory);
     state.hasJoined = true;
-    state.squares = document.querySelectorAll(".square");
+    state.squares = Array.from(document.querySelectorAll(".square"));
 
     if (msg.lastFromSquare && msg.lastToSquare) {
       const fromSquare = getSquareEl(msg.lastFromSquare);
@@ -242,9 +205,13 @@ function startGame() {
 
   turnIndicator.textContent = "White to Move";
 
-  state.squares = document.querySelectorAll(".square");
+  state.squares = Array.from(document.querySelectorAll(".square"));
 
   state.initialSetup?.();
 }
 
-document.addEventListener("DOMContentLoaded", startGame);
+if (document.readyState === 'loading') {
+  document.addEventListener("DOMContentLoaded", startGame);
+} else {
+  startGame();
+}

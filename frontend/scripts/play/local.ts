@@ -1,53 +1,23 @@
 import { drawBoard, drawPieces, drawMaterial } from "./ui.js";
 import { getPosString, getFEN, buildPGN } from "./utils.js";
+import { createGameState } from "./state";
 
 const newGameButton = document.getElementById("newGameButton");
 const moveList = document.getElementById("moves");
 const turnIndicator = document.querySelector("#turn-indicator > span");
 
 const exportButton = document.querySelector("#export-button");
-const exportDialog = document.querySelector("#export-dialog");
+const exportDialog = document.querySelector("#export-dialog") as HTMLDialogElement;
 const FENText = document.querySelector("#fen-text");
 const PGNText = document.querySelector("#pgn-text");
 
-const state = {
-  chessboardState: null,
-  chessboardDiv: document.getElementById("chessboard"),
-  white: "Anonymous",
-  black: "Anonymous",
-  currentTurn: "w",
-  fullmoveNum: 1,
-  halfmoveClock: 0,
-  castlingRights: {
-    wK: true,
-    wQ: true,
-    bK: true,
-    bQ: true,
-  },
-  enPassantDestination: "",
-  enPassantCapture: "",
-  posHistory: new Map(),
-  fenHistory: [],
-  sanHistory: [],
-  whiteCapturedPieces: [],
-  blackCapturedPieces: [],
-  gameType: "OTB",
-  result: "*",
-  pgn: "",
-  squares: null,
-  selectedSquare: null,
-  maiaClient: null,
-  maiaBusy: false,
-  MAIA_ELO: 1000,
-  MAIA_TEMPERATURE: 1.0,
-  MAIA_TOP_P: 0.9,
-  useServer: false,
-  whiteInfoBar: document.querySelector(".player-info.white-player"),
-  blackInfoBar: document.querySelector(".player-info.black-player"),
-  turnIndicator: document.querySelector("#turn-indicator > span"),
-};
+const state = createGameState();
 
-document.addEventListener("DOMContentLoaded", startGame);
+if (document.readyState === 'loading') {
+  document.addEventListener("DOMContentLoaded", startGame);
+} else {
+  startGame();
+}
 
 newGameButton.addEventListener("click", startGame);
 
@@ -107,5 +77,5 @@ function startGame() {
 
   turnIndicator.textContent = "White to Move";
 
-  state.squares = document.querySelectorAll(".square");
+  state.squares = Array.from(document.querySelectorAll(".square"));
 }

@@ -1,4 +1,4 @@
-const form = document.getElementById("game-form");
+const form = document.getElementById("game-form") as HTMLFormElement;
 const roomsDiv = document.getElementById("rooms-div");
 
 const serverAddress = "https://api.tnchess.dino.icu";
@@ -7,12 +7,12 @@ form.addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const data = Object.fromEntries(new FormData(form));
-  data.roomName = data.roomName.trim();
+  const roomName = String(data.roomName ?? "").trim();
 
   const response = await fetch(`${serverAddress}/games/make`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ gameId: data.roomName }),
+    body: JSON.stringify({ gameId: roomName }),
   });
 
   if (!response.ok) {

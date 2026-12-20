@@ -1,61 +1,31 @@
 import { drawBoard, drawPieces, drawMaterial } from "./ui.js";
 import { getPosString, getFEN, buildPGN } from "./utils.js";
+import { createBotGameState } from "./state";
 
-const maiaEloSlider = document.getElementById("maia-elo-slider");
-const maiaTemperatureSlider = document.getElementById("maia-temperature-slider");
-const maiaTopPSlider = document.getElementById("maia-topP-slider");
+const maiaEloSlider = document.getElementById("maia-elo-slider") as HTMLInputElement;
+const maiaTemperatureSlider = document.getElementById("maia-temperature-slider") as HTMLInputElement;
+const maiaTopPSlider = document.getElementById("maia-topP-slider") as HTMLInputElement;
 const maiaEloOut = document.getElementById("maia-elo-out");
 const maiaTemperatureOut = document.getElementById("maia-temperature-out");
 const maiaTopPOut = document.getElementById("maia-topP-out");
-const useServerCheckbox = document.getElementById("use-server-checkbox");
+const useServerCheckbox = document.getElementById("use-server-checkbox") as HTMLInputElement;
 
 const newGameButton = document.getElementById("newGameButton");
 const moveList = document.getElementById("moves");
 const turnIndicator = document.querySelector("#turn-indicator > span");
 
 const exportButton = document.querySelector("#export-button");
-const exportDialog = document.querySelector("#export-dialog");
+const exportDialog = document.querySelector("#export-dialog") as HTMLDialogElement;
 const FENText = document.querySelector("#fen-text");
 const PGNText = document.querySelector("#pgn-text");
 
-const state = {
-  chessboardState: null,
-  chessboardDiv: document.getElementById("chessboard"),
-  white: "Anonymous",
-  black: "Maia3",
-  currentTurn: "w",
-  fullmoveNum: 1,
-  halfmoveClock: 0,
-  castlingRights: {
-    wK: true,
-    wQ: true,
-    bK: true,
-    bQ: true,
-  },
-  enPassantDestination: "",
-  enPassantCapture: "",
-  posHistory: new Map(),
-  fenHistory: [],
-  sanHistory: [],
-  whiteCapturedPieces: [],
-  blackCapturedPieces: [],
-  gameType: "AI",
-  result: "*",
-  pgn: "",
-  squares: null,
-  selectedSquare: null,
-  maiaClient: null,
-  maiaBusy: false,
-  MAIA_ELO: 1000,
-  MAIA_TEMPERATURE: 1.0,
-  MAIA_TOP_P: 0.9,
-  useServer: false,
-  whiteInfoBar: document.querySelector(".player-info.white-player"),
-  blackInfoBar: document.querySelector(".player-info.black-player"),
-  turnIndicator: document.querySelector("#turn-indicator > span"),
-};
+const state = createBotGameState();
 
-document.addEventListener("DOMContentLoaded", startGame);
+if (document.readyState === 'loading') {
+  document.addEventListener("DOMContentLoaded", startGame);
+} else {
+  startGame();
+}
 
 newGameButton.addEventListener("click", startGame);
 
@@ -69,41 +39,42 @@ document.addEventListener("DOMContentLoaded", setSettings);
 window.addEventListener("storage", setSettings);
 
 function setSettings() {
-  state.MAIA_ELO = localStorage.getItem("maia3-elo") ?? maiaEloSlider.defaultValue;
-  state.MAIA_TEMPERATURE = localStorage.getItem("maia3-temperature") ?? maiaTemperatureSlider.defaultValue;
-  state.MAIA_TOP_P = localStorage.getItem("maia3-top-p") ?? maiaTopPSlider.defaultValue;
+  state.MAIA_ELO = Number(localStorage.getItem("maia3-elo") ?? maiaEloSlider.defaultValue);
+  state.MAIA_TEMPERATURE = Number(localStorage.getItem("maia3-temperature") ?? maiaTemperatureSlider.defaultValue);
+  state.MAIA_TOP_P = Number(localStorage.getItem("maia3-top-p") ?? maiaTopPSlider.defaultValue);
   state.useServer = localStorage.getItem("use-server") === "true";
 
-  maiaEloSlider.value = state.MAIA_ELO;
-  maiaTemperatureSlider.value = state.MAIA_TEMPERATURE;
-  maiaTopPSlider.value = state.MAIA_TOP_P;
+  maiaEloSlider.value = String(state.MAIA_ELO);
+  maiaTemperatureSlider.value = String(state.MAIA_TEMPERATURE);
+  maiaTopPSlider.value = String(state.MAIA_TOP_P);
   useServerCheckbox.checked = state.useServer;
 
-  maiaEloOut.textContent = state.MAIA_ELO;
-  maiaTemperatureOut.textContent = state.MAIA_TEMPERATURE;
-  maiaTopPOut.textContent = state.MAIA_TOP_P;
+  maiaEloOut.textContent = String(state.MAIA_ELO);
+  maiaTemperatureOut.textContent = String(state.MAIA_TEMPERATURE);
+  maiaTopPOut.textContent = String(state.MAIA_TOP_P);
 }
 
 maiaEloSlider.addEventListener("input", () => {
   const elo = Number(maiaEloSlider.value);
-  maiaEloOut.textContent = elo;
-  localStorage.setItem("maia3-elo", elo);
+  maiaEloOut.textContent = String(elo);
+  localStorage.setItem("maia3-elo", String(elo));
 });
 
 maiaTemperatureSlider.addEventListener("input", () => {
   const temperature = Number(maiaTemperatureSlider.value);
-  maiaTemperatureOut.textContent = temperature.toFixed(1);
-  localStorage.setItem("maia3-temperature", temperature);
+  maiaTemperatureOut.textContent = String(temperature.toFixed(1));
+  localStorage.setItem("maia3-temperature", String(temperature));
 });
 
 maiaTopPSlider.addEventListener("input", () => {
   const topP = Number(maiaTopPSlider.value);
-  maiaTopPOut.textContent = topP.toFixed(1);
-  localStorage.setItem("maia3-top-p", topP);
+  maiaTopPOut.textContent = String(topP.toFixed(1));
+  localStorage.setItem("maia3-top-p", String(topP));
 });
 
 useServerCheckbox.addEventListener("change", (e) => {
-  localStorage.setItem("use-server", e.target.checked);
+  const checkbox = e.target as HTMLInputElement;
+  localStorage.setItem("use-server", String(checkbox.checked));
 });
 
 function initHistory() {
@@ -156,5 +127,5 @@ function startGame() {
 
   turnIndicator.textContent = "White to Move";
 
-  state.squares = document.querySelectorAll(".square");
+  state.squares = Array.from(document.querySelectorAll(".square"));
 }

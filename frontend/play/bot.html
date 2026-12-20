@@ -126,7 +126,7 @@
 
     <script type="module">
       try {
-        const { Maia3 } = await import("/scripts/maia3.js");
+        const { Maia3 } = await new Function('u', 'return import(u)')('/maia3.js');
         window.Maia3 = Maia3;
         window.dispatchEvent(new Event("maia3-ready"));
       } catch (err) {
@@ -134,6 +134,6 @@
         window.dispatchEvent(new Event("maia3-error"));
       }
     </script>
-    <script src="/scripts/play/bot.js" type="module"></script>
+    <script src="/scripts/play/bot.ts" type="module"></script>
   </body>
 </html>

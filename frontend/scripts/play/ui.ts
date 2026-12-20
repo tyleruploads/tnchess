@@ -17,6 +17,8 @@ const blackNetMaterialEl = document.querySelector(".player-info.black-player .ne
 const whiteCapturedPiecesDiv = document.querySelector(".player-info.white-player .info-pieces-container");
 const blackCapturedPiecesDiv = document.querySelector(".player-info.black-player .info-pieces-container");
 
+const gameOverDialog = document.getElementById("game-over-dialog") as HTMLDialogElement;
+
 export function drawBoard(state, onMove = null) {
   state.chessboardDiv.replaceChildren();
   for (let i = 0; i < 64; ++i) {
@@ -31,8 +33,8 @@ export function drawBoard(state, onMove = null) {
     square.classList.add("square", color);
     square.setAttribute("data-color", color);
     square.setAttribute("data-notation", notation);
-    square.setAttribute("data-row", row);
-    square.setAttribute("data-col", col);
+    square.setAttribute("data-row", String(row));
+    square.setAttribute("data-col", String(col));
 
     square.addEventListener("click", () => {
       if (state.gameType === "AI" && (state.currentTurn === "b" || state.maiaBusy)) return;
@@ -242,7 +244,7 @@ export function setMoveTable(sanHistory) {
 export function showEndDialog(title, reason) {
   document.getElementById("game-over-title").textContent = title;
   document.getElementById("game-over-reason").textContent = reason;
-  document.getElementById("game-over-dialog").showModal();
+  gameOverDialog.showModal();
 }
 
 export function displayEndOfGameConditions(state) {

@@ -61,8 +61,8 @@ async function getMaiaClient(state) {
 
   if (!state.maiaClient) {
     state.maiaClient = new window.Maia3({
-      url: "/scripts/models/maia3_5m.onnx",
-      wasmPaths: "/scripts/ort/",
+      url: "/models/maia3_5m.onnx",
+      wasmPaths: "/ort/",
       executionProviders: ["wasm"],
     });
     await state.maiaClient.load();
@@ -93,7 +93,7 @@ export async function getMaiaMoveServerFallback(state) {
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      const err = new Error(errorData.error || `HTTP error ${response.status}`);
+      const err: Error & { status?: number } = new Error(errorData.error || `HTTP Error ${response.status}`);
       err.status = response.status;
       throw err;
     }
@@ -107,7 +107,7 @@ export async function getMaiaMoveServerFallback(state) {
     return data;
   } catch (error) {
     if (error.name === "TimeoutError") {
-      const err = new Error(`Request for server response timed out.`);
+      const err: Error & { code?: string } = new Error(`Request for server response timed out.`);
       err.code = "TIMEOUT";
       throw err;
     }

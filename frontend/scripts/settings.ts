@@ -1,10 +1,10 @@
-const maiaEloSlider = document.getElementById("maia-elo-slider");
-const maiaTemperatureSlider = document.getElementById("maia-temperature-slider");
-const maiaTopPSlider = document.getElementById("maia-topP-slider");
+const maiaEloSlider = document.getElementById("maia-elo-slider") as HTMLInputElement;
+const maiaTemperatureSlider = document.getElementById("maia-temperature-slider") as HTMLInputElement;
+const maiaTopPSlider = document.getElementById("maia-topP-slider") as HTMLInputElement;
 const maiaEloOut = document.getElementById("maia-elo-out");
 const maiaTemperatureOut = document.getElementById("maia-temperature-out");
 const maiaTopPOut = document.getElementById("maia-topP-out");
-const useServerCheckbox = document.getElementById("use-server-checkbox");
+const useServerCheckbox = document.getElementById("use-server-checkbox") as HTMLInputElement;
 
 function setSettings() {
   const elo = localStorage.getItem("maia3-elo") ?? maiaEloSlider.defaultValue;
@@ -27,22 +27,23 @@ window.addEventListener("storage", setSettings);
 
 maiaEloSlider.addEventListener("input", () => {
   const elo = Number(maiaEloSlider.value);
-  maiaEloOut.textContent = elo;
-  localStorage.setItem("maia3-elo", elo);
+  maiaEloOut.textContent = String(elo);
+  localStorage.setItem("maia3-elo", String(elo));
 });
 
 maiaTemperatureSlider.addEventListener("input", () => {
   const temperature = Number(maiaTemperatureSlider.value);
-  maiaTemperatureOut.textContent = temperature.toFixed(1);
-  localStorage.setItem("maia3-temperature", temperature);
+  maiaTemperatureOut.textContent = String(temperature.toFixed(1));
+  localStorage.setItem("maia3-temperature", String(temperature));
 });
 
 maiaTopPSlider.addEventListener("input", () => {
   const topP = Number(maiaTopPSlider.value);
-  maiaTopPOut.textContent = topP.toFixed(1);
-  localStorage.setItem("maia3-top-p", topP);
+  maiaTopPOut.textContent = String(topP.toFixed(1));
+  localStorage.setItem("maia3-top-p", String(topP));
 });
 
 useServerCheckbox.addEventListener("change", (e) => {
-  localStorage.setItem("use-server", e.target.checked);
+  const checkbox = e.target as HTMLInputElement;
+  localStorage.setItem("use-server", String(checkbox.checked));
 });
