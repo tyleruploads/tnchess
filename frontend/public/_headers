@@ -1,0 +1,35 @@
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/ort/*.wasm
+  Content-Type: application/wasm
+
+/ort/*.mjs
+  Content-Type: application/javascript; charset=utf-8
+
+/maia3.js
+  Content-Type: application/javascript; charset=utf-8
+
+/models/*.onnx
+  Content-Type: application/octet-stream
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/play/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), hid=(), midi=(), display-capture=(), screen-wake-lock=(), accelerometer=(), gyroscope=(), magnetometer=(), window-management=(), xr-spatial-tracking=(), autoplay=(self), fullscreen=(self)
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self';
+
+https://tnchess.pages.dev/*
+  X-Robots-Tag: all
+
+https://tnchess.dino.icu/*
+  X-Robots-Tag: noindex
+  Link: <https://tnchess.pages.dev/:splat>; rel="canonical"
