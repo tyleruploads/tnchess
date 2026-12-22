@@ -1,23 +1,24 @@
+import { getSafeElementById, safeQuerySelector, safeQuerySelectorAll } from "../dom";
 import { drawBoard, drawPieces, drawMaterial } from "./ui.js";
 import { getPosString, getFEN, buildPGN } from "./utils.js";
 import { createBotGameState } from "./state";
 
-const maiaEloSlider = document.getElementById("maia-elo-slider") as HTMLInputElement;
-const maiaTemperatureSlider = document.getElementById("maia-temperature-slider") as HTMLInputElement;
-const maiaTopPSlider = document.getElementById("maia-topP-slider") as HTMLInputElement;
-const maiaEloOut = document.getElementById("maia-elo-out");
-const maiaTemperatureOut = document.getElementById("maia-temperature-out");
-const maiaTopPOut = document.getElementById("maia-topP-out");
-const useServerCheckbox = document.getElementById("use-server-checkbox") as HTMLInputElement;
+const maiaEloSlider = getSafeElementById<HTMLInputElement>("maia-elo-slider");
+const maiaTemperatureSlider = getSafeElementById<HTMLInputElement>("maia-temperature-slider");
+const maiaTopPSlider = getSafeElementById<HTMLInputElement>("maia-topP-slider");
+const maiaEloOut = getSafeElementById<HTMLOutputElement>("maia-elo-out");
+const maiaTemperatureOut = getSafeElementById<HTMLOutputElement>("maia-temperature-out");
+const maiaTopPOut = getSafeElementById<HTMLOutputElement>("maia-topP-out");
+const useServerCheckbox = getSafeElementById<HTMLInputElement>("use-server-checkbox");
 
-const newGameButton = document.getElementById("newGameButton");
-const moveList = document.getElementById("moves");
-const turnIndicator = document.querySelector("#turn-indicator > span");
+const newGameButton = getSafeElementById<HTMLButtonElement>("newGameButton");
+const moveList = getSafeElementById("moves");
+const turnIndicator = safeQuerySelector("#turn-indicator > span");
 
-const exportButton = document.querySelector("#export-button");
-const exportDialog = document.querySelector("#export-dialog") as HTMLDialogElement;
-const FENText = document.querySelector("#fen-text");
-const PGNText = document.querySelector("#pgn-text");
+const exportButton = safeQuerySelector<HTMLButtonElement>("#export-button");
+const exportDialog = safeQuerySelector<HTMLDialogElement>("#export-dialog");
+const FENText = safeQuerySelector("#fen-text");
+const PGNText = safeQuerySelector("#pgn-text");
 
 const state = createBotGameState();
 
@@ -122,10 +123,10 @@ function startGame() {
   drawPieces(state);
   drawMaterial(state);
 
-  state.whiteInfoBar.classList.add("active");
-  state.blackInfoBar.classList.remove("active");
+  state.whiteInfoBar?.classList.add("active");
+  state.blackInfoBar?.classList.remove("active");
 
   turnIndicator.textContent = "White to Move";
 
-  state.squares = Array.from(document.querySelectorAll(".square"));
+  state.squares = Array.from(safeQuerySelectorAll(".square"));
 }

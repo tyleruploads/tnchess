@@ -1,5 +1,7 @@
-import { clearHighlightedLastMoves, setMoveTable, displayEndOfGameConditions, showEndDialog } from "./ui.js";
-import { setStateFromFEN } from "./utils.js";
+import { getSafeElementById, safeQuerySelector, safeQuerySelectorAll } from "../dom";
+import { clearHighlightedLastMoves, setMoveTable, displayEndOfGameConditions, showEndDialog, drawBoard, drawPieces, drawMaterial } from "./ui.js";
+import { setStateFromFEN, getPosString, getFEN, buildPGN } from "./utils.js";
+import { movePiece } from "./chess.js";
 import { createRoomGameState } from "./state";
 
 const wsAddress = "wss://api.tnchess.dino.icu";
@@ -7,22 +9,18 @@ const wsAddress = "wss://api.tnchess.dino.icu";
 const params = new URLSearchParams(window.location.search);
 const gameId = params.get("gameId") || "";
 
-const titleEl = document.getElementById("title-el");
+const titleEl = getSafeElementById("title-el");
 
 titleEl.textContent = gameId ? `TNChess ${gameId}` : "TNChess";
 
-import { drawBoard, drawPieces, drawMaterial } from "./ui.js";
-import { getPosString, getFEN, buildPGN } from "./utils.js";
-import { movePiece } from "./chess.js";
+const moveList = getSafeElementById("moves");
+const turnIndicator = safeQuerySelector("#turn-indicator > span");
+const colorIndicator = safeQuerySelector("#color-indicator > span");
 
-const moveList = document.getElementById("moves");
-const turnIndicator = document.querySelector("#turn-indicator > span");
-const colorIndicator = document.querySelector("#color-indicator > span");
-
-const exportButton = document.querySelector("#export-button");
-const exportDialog = document.querySelector("#export-dialog") as HTMLDialogElement;
-const FENText = document.querySelector("#fen-text");
-const PGNText = document.querySelector("#pgn-text");
+const exportButton = safeQuerySelector<HTMLButtonElement>("#export-button");
+const exportDialog = safeQuerySelector<HTMLDialogElement>("#export-dialog");
+const FENText = safeQuerySelector("#fen-text");
+const PGNText = safeQuerySelector("#pgn-text");
 
 const rawSession = gameId ? sessionStorage.getItem(`room:${gameId}`) : null;
 const session = rawSession ? JSON.parse(rawSession) : null;
@@ -51,13 +49,13 @@ socket.addEventListener("open", () => {
   );
 });
 
-function getSquareEl(notation) {
+function getSquareEl(notation: string) {
   if (typeof notation !== "string" || notation.length < 2) return null;
   const files = "abcdefgh";
   const col = files.indexOf(notation[0].toLowerCase());
   const row = 8 - Number(notation[1]);
-  if (col < 0 || row < 0 || row > 7) return null;
-  return document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+  if (col < 0 || row < 0 || row > 7) throw new Error(`Attempted to get element for square "${notation}", but an error has occurred`);
+  return safeQuerySelector(`[data-row="${row}"][data-col="${col}"]`);
 }
 
 socket.addEventListener("message", async (event) => {
@@ -76,14 +74,14 @@ socket.addEventListener("message", async (event) => {
     drawMaterial(state);
     setMoveTable(state.sanHistory);
     state.hasJoined = true;
-    state.squares = Array.from(document.querySelectorAll(".square"));
+    state.squares = Array.from(safeQuerySelectorAll(".square"));
 
     if (msg.lastFromSquare && msg.lastToSquare) {
       const fromSquare = getSquareEl(msg.lastFromSquare);
       const toSquare = getSquareEl(msg.lastToSquare);
 
-      fromSquare.classList.add("highlighted");
-      toSquare.classList.add("highlighted");
+      fromSquare?.classList.add("highlighted");
+      toSquare?.classList.add("highlighted");
     }
 
     displayEndOfGameConditions(state);
@@ -99,10 +97,13 @@ socket.addEventListener("message", async (event) => {
     if (moverColor !== session.player) {
       const fromSquareEl = getSquareEl(fromSquare);
       const toSquareEl = getSquareEl(toSquare);
+
+      if (!fromSquareEl || !toSquareEl) throw new Error("Failed to draw opponent's move to board because of null square element");
+
       movePiece(state, fromSquareEl, toSquareEl, promotion, { isRoom: true, fromServer: true });
       clearHighlightedLastMoves(state.squares);
-      fromSquareEl.classList.add("highlighted");
-      toSquareEl.classList.add("highlighted");
+      fromSquareEl?.classList.add("highlighted");
+      toSquareEl?.classList.add("highlighted");
     }
 
     state.currentTurn = msg.turn;
@@ -131,7 +132,7 @@ function canLocalPlayerMove() {
   return socket.readyState === WebSocket.OPEN && state.currentTurn === expectedTurn;
 }
 
-function sendMove(fromSquare, toSquare, promotion = null) {
+function sendMove(fromSquare: string, toSquare: string, promotion: string | null = null) {
   if (!canLocalPlayerMove()) return;
 
   const move = JSON.stringify({
@@ -200,12 +201,12 @@ function startGame() {
   drawPieces(state);
   drawMaterial(state);
 
-  state.whiteInfoBar.classList.add("active");
-  state.blackInfoBar.classList.remove("active");
+  state.whiteInfoBar?.classList.add("active");
+  state.blackInfoBar?.classList.remove("active");
 
-  turnIndicator.textContent = "White to Move";
+  if (turnIndicator) turnIndicator.textContent = "White to Move";
 
-  state.squares = Array.from(document.querySelectorAll(".square"));
+  state.squares = Array.from(safeQuerySelectorAll(".square"));
 
   state.initialSetup?.();
 }

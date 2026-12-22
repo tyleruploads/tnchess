@@ -1,15 +1,16 @@
+import { getSafeElementById, safeQuerySelector, safeQuerySelectorAll } from "../dom";
 import { drawBoard, drawPieces, drawMaterial } from "./ui.js";
 import { getPosString, getFEN, buildPGN } from "./utils.js";
 import { createGameState } from "./state";
 
-const newGameButton = document.getElementById("newGameButton");
-const moveList = document.getElementById("moves");
-const turnIndicator = document.querySelector("#turn-indicator > span");
+const newGameButton = getSafeElementById<HTMLButtonElement>("newGameButton");
+const moveList = getSafeElementById("moves");
+const turnIndicator = safeQuerySelector("#turn-indicator > span");
 
-const exportButton = document.querySelector("#export-button");
-const exportDialog = document.querySelector("#export-dialog") as HTMLDialogElement;
-const FENText = document.querySelector("#fen-text");
-const PGNText = document.querySelector("#pgn-text");
+const exportButton = safeQuerySelector<HTMLButtonElement>("#export-button");
+const exportDialog = safeQuerySelector<HTMLDialogElement>("#export-dialog");
+const FENText = safeQuerySelector("#fen-text");
+const PGNText = safeQuerySelector("#pgn-text");
 
 const state = createGameState();
 
@@ -72,10 +73,10 @@ function startGame() {
   drawPieces(state);
   drawMaterial(state);
 
-  state.whiteInfoBar.classList.add("active");
-  state.blackInfoBar.classList.remove("active");
+  state.whiteInfoBar?.classList.add("active");
+  state.blackInfoBar?.classList.remove("active");
 
-  turnIndicator.textContent = "White to Move";
+  if (turnIndicator) turnIndicator.textContent = "White to Move";
 
-  state.squares = Array.from(document.querySelectorAll(".square"));
+  state.squares = Array.from(safeQuerySelectorAll(".square"));
 }

@@ -1,9 +1,15 @@
+import { GameState, BotGameState } from "./state";
+import { safeQuerySelector } from "../dom";
+import { setIfExists } from "../helpers";
+import { Maia3 } from 'maia3-js/web';
 import { validateMove, movePiece } from "./chess.js";
 import { clearHighlights, clearHighlightedMoves } from "./ui.js";
 import { getFEN } from "./utils.js";
 
-function findRandomLegalMove(state) {
+function findRandomLegalMove(state: GameState) {
   const legalMoves = [];
+
+  if (!state.squares || state.squares.length === 0) throw new TypeError('Missing required property in state: squares');
 
   for (const fromSquare of state.squares) {
     const r = Number(fromSquare.getAttribute("data-row"));
@@ -22,7 +28,7 @@ function findRandomLegalMove(state) {
   return legalMoves[Math.floor(Math.random() * legalMoves.length)];
 }
 
-function uciToMove(uci) {
+function uciToMove(uci: string) {
   if (!uci || uci.length < 4) return null;
 
   const files = "abcdefgh";
@@ -89,7 +95,7 @@ export async function getMaiaMoveServerFallback(state: BotGameState) {
 
     return data;
   } catch (error) {
-    if (error.name === "TimeoutError") {
+    if (error instanceof Error && error.name === "TimeoutError") {
       const err: Error & { code?: string } = new Error(`Request for server response timed out.`);
       err.code = "TIMEOUT";
       throw err;
@@ -98,7 +104,7 @@ export async function getMaiaMoveServerFallback(state: BotGameState) {
   }
 }
 
-export async function makeMaiaMove(state) {
+export async function makeMaiaMove(state: BotGameState) {
   if (state.maiaBusy) {
     return;
   }
@@ -133,8 +139,8 @@ export async function makeMaiaMove(state) {
     let toSquare = null;
 
     if (parsed) {
-      fromSquare = document.querySelector(`[data-row="${parsed.fromRow}"][data-col="${parsed.fromCol}"]`);
-      toSquare = document.querySelector(`[data-row="${parsed.toRow}"][data-col="${parsed.toCol}"]`);
+      fromSquare = safeQuerySelector(`[data-row="${parsed.fromRow}"][data-col="${parsed.fromCol}"]`);
+      toSquare = safeQuerySelector(`[data-row="${parsed.toRow}"][data-col="${parsed.toCol}"]`);
 
       if (!fromSquare || !toSquare || !validateMove(state, fromSquare, toSquare)) {
         fromSquare = null;
@@ -162,7 +168,7 @@ export async function makeMaiaMove(state) {
     fromSquare.classList.add("highlighted");
     toSquare.classList.add("highlighted");
   } catch (err) {
-    console.warn("Maia3 move generation failed. Fallbacking to random legal move. The error is: ", err?.stack | err);
+    if (err instanceof Error && err.stack) console.warn("Maia3 move generation failed. Fallbacking to random legal move. The error is: ", err?.stack);
     state.useServer = true;
     const fallback = findRandomLegalMove(state);
     if (!fallback) return;

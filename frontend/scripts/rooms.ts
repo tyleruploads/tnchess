@@ -1,5 +1,7 @@
-const form = document.getElementById("game-form") as HTMLFormElement;
-const roomsDiv = document.getElementById("rooms-div");
+import { getSafeElementById } from "./dom";
+
+const form = getSafeElementById<HTMLFormElement>("game-form");
+const roomsDiv = getSafeElementById("rooms-div");
 
 const serverAddress = "https://api.tnchess.dino.icu";
 

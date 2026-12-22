@@ -1,10 +1,12 @@
-const maiaEloSlider = document.getElementById("maia-elo-slider") as HTMLInputElement;
-const maiaTemperatureSlider = document.getElementById("maia-temperature-slider") as HTMLInputElement;
-const maiaTopPSlider = document.getElementById("maia-topP-slider") as HTMLInputElement;
-const maiaEloOut = document.getElementById("maia-elo-out");
-const maiaTemperatureOut = document.getElementById("maia-temperature-out");
-const maiaTopPOut = document.getElementById("maia-topP-out");
-const useServerCheckbox = document.getElementById("use-server-checkbox") as HTMLInputElement;
+import { getSafeElementById } from "./dom";
+
+const maiaEloSlider = getSafeElementById<HTMLInputElmement>("maia-elo-slider");
+const maiaTemperatureSlider = getSafeElementById<HTMLInputElement>("maia-temperature-slider");
+const maiaTopPSlider = getSafeElementById<HTMLInputElement>("maia-topP-slider");
+const maiaEloOut = getSafeElementById<HTMLOutputElement>("maia-elo-out");
+const maiaTemperatureOut = getSafeElementById<HTMLOutputElement>("maia-temperature-out");
+const maiaTopPOut = getSafeElementById<HTMLOutputElement>("maia-topP-out");
+const useServerCheckbox = getSafeElementById<HTMLInputElement>("use-server-checkbox");
 
 function setSettings() {
   const elo = localStorage.getItem("maia3-elo") ?? maiaEloSlider.defaultValue;

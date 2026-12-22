@@ -1,3 +1,5 @@
+import { GameState, type PieceType } from "./state";
+import { getSafeElementById, safeQuerySelector, safeQuerySelectorAll, type TypedEvent } from "../dom";
 import {
   drawPiece,
   drawPieces,
@@ -9,7 +11,7 @@ import {
 import { getNotation, getFEN, getPosString, toSAN, buildPGN } from "./utils.js";
 import { makeMaiaMove } from "./aiOpponent.js";
 
-export function findKing(chessboardState, color) {
+export function findKing(chessboardState: string[][], color: 'w' | 'b') {
   const kingCode = `K${color}`;
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
@@ -22,7 +24,7 @@ export function findKing(chessboardState, color) {
   return null;
 }
 
-function isBlocked(chessboardState, fromRow, fromCol, toRow, toCol) {
+function isBlocked(chessboardState: string[][], fromRow: number, fromCol: number, toRow: number, toCol: number) {
   const rowStep = Math.sign(toRow - fromRow);
   const colStep = Math.sign(toCol - fromCol);
   const steps = Math.max(Math.abs(toRow - fromRow), Math.abs(toCol - fromCol));
@@ -33,7 +35,7 @@ function isBlocked(chessboardState, fromRow, fromCol, toRow, toCol) {
   ).some(Boolean);
 }
 
-export function isSquareAttacked(chessboardState, row, col, enemyColor) {
+export function isSquareAttacked(chessboardState: string[][], row: number, col: number, enemyColor: string) {
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
       const pieceCode = chessboardState[r][c];
@@ -48,7 +50,7 @@ export function isSquareAttacked(chessboardState, row, col, enemyColor) {
   return false;
 }
 
-export function isCheck(state, defenderColor) {
+export function isCheck(state: GameState, defenderColor: 'w' | 'b') {
   const kingPos = findKing(state.chessboardState, defenderColor);
 
   if (!kingPos) return false;
@@ -57,7 +59,7 @@ export function isCheck(state, defenderColor) {
   return isSquareAttacked(state.chessboardState, kingPos.row, kingPos.col, enemyColor);
 }
 
-export function isCheckmate(state, defenderColor) {
+export function isCheckmate(state: GameState, defenderColor: 'w' | 'b') {
   const kingPos = findKing(state.chessboardState, defenderColor);
   const enemyColor = defenderColor === "w" ? "b" : "w";
 
@@ -69,11 +71,11 @@ export function isCheckmate(state, defenderColor) {
     for (let pieceC = 0; pieceC < 8; pieceC++) {
       const piece = state.chessboardState[pieceR][pieceC];
       if (!piece || piece[1] !== defenderColor) continue;
-      const fromSquare = document.querySelector(`[data-row="${pieceR}"][data-col="${pieceC}"]`);
+      const fromSquare = safeQuerySelector(`[data-row="${pieceR}"][data-col="${pieceC}"]`);
 
       for (let targetR = 0; targetR < 8; targetR++) {
         for (let targetC = 0; targetC < 8; targetC++) {
-          const toSquare = document.querySelector(`[data-row="${targetR}"][data-col="${targetC}"]`);
+          const toSquare = safeQuerySelector(`[data-row="${targetR}"][data-col="${targetC}"]`);
           if (validateMove(state, fromSquare, toSquare)) return false;
         }
       }
@@ -83,18 +85,18 @@ export function isCheckmate(state, defenderColor) {
   return true;
 }
 
-export function isStalemate(state) {
+export function isStalemate(state: GameState) {
   if (isCheck(state, state.currentTurn)) return false;
 
   for (let pieceR = 0; pieceR < 8; pieceR++) {
     for (let pieceC = 0; pieceC < 8; pieceC++) {
       const piece = state.chessboardState[pieceR][pieceC];
       if (!piece || piece[1] !== state.currentTurn) continue;
-      const fromSquare = document.querySelector(`[data-row="${pieceR}"][data-col="${pieceC}"]`);
+      const fromSquare = safeQuerySelector(`[data-row="${pieceR}"][data-col="${pieceC}"]`);
 
       for (let targetR = 0; targetR < 8; targetR++) {
         for (let targetC = 0; targetC < 8; targetC++) {
-          const toSquare = document.querySelector(`[data-row="${targetR}"][data-col="${targetC}"]`);
+          const toSquare = safeQuerySelector(`[data-row="${targetR}"][data-col="${targetC}"]`);
           if (validateMove(state, fromSquare, toSquare)) return false;
         }
       }
@@ -104,14 +106,14 @@ export function isStalemate(state) {
   return true;
 }
 
-export function isThreefoldRepetition(state) {
+export function isThreefoldRepetition(state: GameState) {
   const currentPosStr = getPosString(state.chessboardState, state.currentTurn, state.castlingRights);
   const count = (state.posHistory.get(currentPosStr) || 0) + 1;
   state.posHistory.set(currentPosStr, count);
   return count >= 3;
 }
 
-function canPieceAttack(chessboardState, fromRow, fromCol, toRow, toCol) {
+function canPieceAttack(chessboardState: string[][], fromRow: number, fromCol: number, toRow: number, toCol: number) {
   const rowDiff = toRow - fromRow;
   const colDiff = toCol - fromCol;
 
@@ -146,11 +148,11 @@ function canPieceAttack(chessboardState, fromRow, fromCol, toRow, toCol) {
   }
 }
 
-export function validateMove(state, fromSquare, toSquare) {
-  const fromRow = parseInt(fromSquare.getAttribute("data-row"), 10);
-  const fromCol = parseInt(fromSquare.getAttribute("data-col"), 10);
-  const toRow = parseInt(toSquare.getAttribute("data-row"), 10);
-  const toCol = parseInt(toSquare.getAttribute("data-col"), 10);
+export function validateMove(state: GameState, fromSquare: HTMLElement, toSquare: HTMLElement) {
+  const fromRow = parseInt(fromSquare.getAttribute("data-row") ?? "", 10);
+  const fromCol = parseInt(fromSquare.getAttribute("data-col") ?? "", 10);
+  const toRow = parseInt(toSquare.getAttribute("data-row") ?? "", 10);
+  const toCol = parseInt(toSquare.getAttribute("data-col") ?? "", 10);
 
   if (fromRow === toRow && fromCol === toCol) return false;
 
@@ -220,7 +222,7 @@ export function validateMove(state, fromSquare, toSquare) {
   return !isInCheck;
 }
 
-export function isValidCastle(fromRow, fromCol, toRow, toCol, state, color) {
+export function isValidCastle(fromRow: number, fromCol: number, toRow: number, toCol: number, state: GameState, color: 'w' | 'b') {
   const homeRow = color === "w" ? 7 : 0;
   if (fromRow !== homeRow || fromCol !== 4) return false;
 
@@ -232,7 +234,7 @@ export function isValidCastle(fromRow, fromCol, toRow, toCol, state, color) {
   const isKingside = toCol > fromCol;
 
   const side = isKingside ? "K" : "Q";
-  const hasRights = state.castlingRights[color + side];
+  const hasRights = state.castlingRights[`${color}${side}`];
 
   if (!hasRights) return false;
 
@@ -253,7 +255,7 @@ export function isValidCastle(fromRow, fromCol, toRow, toCol, state, color) {
   );
 }
 
-export function applyCastle(state, fromRow, fromCol, toRow, toCol) {
+export function applyCastle(state: GameState, fromRow: number, fromCol: number, toRow: number, toCol: number) {
   const isKingside = toCol > fromCol;
   const rookCol = isKingside ? 7 : 0;
   const stepDir = isKingside ? 1 : -1;
@@ -267,7 +269,7 @@ export function applyCastle(state, fromRow, fromCol, toRow, toCol) {
   state.chessboardState[fromRow][rookCol] = "";
 }
 
-export function updateCastlingRights(state, from, to) {
+export function updateCastlingRights(state: GameState, from: string, to: string) {
   if (from === "e1" || to === "e1") {
     state.castlingRights.wK = false;
     state.castlingRights.wQ = false;
@@ -282,52 +284,54 @@ export function updateCastlingRights(state, from, to) {
   if (from === "h8" || to === "h8") state.castlingRights.bK = false;
   if (from === "a8" || to === "a8") state.castlingRights.bQ = false;
 }
-export function getPromotionChoice(state): Promise<"q" | "r" | "b" | "n"> {
-  const dialog = document.getElementById("pawn-promotion-dialog") as HTMLDialogElement;
+export function getPromotionChoice(state: GameState): Promise<"q" | "r" | "b" | "n"> {
+  const dialog = getSafeElementById("pawn-promotion-dialog") as HTMLDialogElement;
   dialog.showModal();
 
   return new Promise((resolve) => {
-    const buttons = dialog.querySelectorAll("button");
+    const buttons = safeQuerySelectorAll<HTMLButtonElement>("button", dialog);
 
-    const onCancel = (event) => {
+    const onCancel = (event: Event) => {
       event.preventDefault();
     };
 
-    const onButtonClick = (event) => {
-      const piece = event.currentTarget.getAttribute("data-piece").toUpperCase();
+    const onButtonClick = ((event: TypedEvent<HTMLButtonElement>) => {
+      const piece = event.currentTarget.getAttribute("data-piece")?.toUpperCase();
+      if (piece !== 'b' && piece !== 'n' && piece !== 'q' && piece !== 'r') return;
 
       buttons.forEach((btn) => {
         btn.removeEventListener("click", onButtonClick);
       });
+      dialog.removeEventListener("cancel", onCancel);
       dialog.close();
 
       resolve(piece);
-    };
+    }) as EventListener;
 
     dialog.addEventListener("cancel", onCancel);
     buttons.forEach((btn) => {
       btn.addEventListener("click", onButtonClick);
 
       drawPiece(btn, `${btn.getAttribute("data-piece")}${state.currentTurn}`);
-      btn.querySelector("img").classList.add("promotion-piece-option");
+      safeQuerySelector("img", btn).classList.add("promotion-piece-option");
     });
   });
 }
 
 export async function movePiece(
-  state,
-  fromSquare,
-  toSquare,
-  aiPromotion = null,
-  { isRoom = false, fromServer = false, onMove = null } = {},
+  state: GameState,
+  fromSquare: HTMLElement,
+  toSquare: HTMLElement,
+  aiPromotion: string | null = null,
+  { isRoom = false, fromServer = false, onMove = null }: { isRoom?: boolean, fromServer?: boolean, onMove?: ((fromSquare: string, toSquare: string, promotion?: string | null) => void) | null } = {},
 ) {
-  const fromRow = parseInt(fromSquare.getAttribute("data-row"), 10);
-  const fromCol = parseInt(fromSquare.getAttribute("data-col"), 10);
-  const toRow = parseInt(toSquare.getAttribute("data-row"), 10);
-  const toCol = parseInt(toSquare.getAttribute("data-col"), 10);
+  const fromRow = parseInt(fromSquare.getAttribute("data-row") ?? "", 10);
+  const fromCol = parseInt(fromSquare.getAttribute("data-col") ?? "", 10);
+  const toRow = parseInt(toSquare.getAttribute("data-row") ?? "", 10);
+  const toCol = parseInt(toSquare.getAttribute("data-col") ?? "", 10);
   const fromPieceCode = state.chessboardState[fromRow][fromCol];
   const fromPieceType = state.chessboardState[fromRow][fromCol].charAt(0);
-  const fromPieceColor = state.chessboardState[fromRow][fromCol].charAt(1);
+  const fromPieceColor = state.chessboardState[fromRow][fromCol].charAt(1) as 'w' | 'b';
   const toPieceCode = state.chessboardState[toRow][toCol];
 
   const fromSquareNotation = getNotation(fromRow, fromCol);
@@ -346,8 +350,8 @@ export async function movePiece(
     const promotionPieceCode = `${promotionPiece}${fromPieceColor}`;
 
     if (toPieceCode) {
-      const toPieceType = toPieceCode.charAt(0);
-      const toPieceColor = toPieceCode.charAt(1);
+      const toPieceType = toPieceCode.charAt(0) as PieceType;
+      const toPieceColor = toPieceCode.charAt(0);
 
       const capturedPieces = toPieceColor === "w" ? state.blackCapturedPieces : state.whiteCapturedPieces;
 
@@ -373,13 +377,15 @@ export async function movePiece(
 
     state.chessboardState[toRow][toCol] = state.chessboardState[fromRow][fromCol];
     state.chessboardState[fromRow][fromCol] = "";
-    state.chessboardState[state.enPassantCapture.charAt(0)][state.enPassantCapture.charAt(1)] = "";
+    const enPassantCaptureRow = Number(state.enPassantCapture.charAt(0));
+    const enPassantCaptureCol = Number(state.enPassantCapture.charAt(1));
+    state.chessboardState[enPassantCaptureRow][enPassantCaptureCol];
 
     state.enPassantCapture = "";
     state.enPassantDestination = "";
   } else {
     if (toPieceCode) {
-      const toPieceType = toPieceCode.charAt(0);
+      const toPieceType = toPieceCode.charAt(0) as PieceType;
       const toPieceColor = toPieceCode.charAt(1);
 
       const capturedPieces = toPieceColor === "w" ? state.blackCapturedPieces : state.whiteCapturedPieces;
@@ -430,10 +436,10 @@ export async function movePiece(
 
   const indicatorText = state.currentTurn === "w" ? "White to Move" : "Black to Move";
 
-  state.whiteInfoBar.classList.toggle("active", state.currentTurn === "w");
-  state.blackInfoBar.classList.toggle("active", state.currentTurn === "b");
+  state.whiteInfoBar?.classList.toggle("active", state.currentTurn === "w");
+  state.blackInfoBar?.classList.toggle("active", state.currentTurn === "b");
 
-  state.turnIndicator.textContent = indicatorText;
+  if (state?.turnIndicator) state.turnIndicator.textContent = indicatorText;
 
   state.pgn = buildPGN(state);
 

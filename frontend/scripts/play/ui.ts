@@ -1,3 +1,5 @@
+import { GameState, BotGameState } from "./state";
+import { safeQuerySelector, safeQuerySelectorAll, getSafeElementById } from "../dom";
 import {
   validateMove,
   movePiece,
@@ -9,18 +11,18 @@ import {
 } from "./chess.js";
 import { PIECE_VALUES, getNotation, getPieceHTML, getTotalPoints, buildPGN } from "./utils.js";
 
-const moveList = document.getElementById("moves");
+const moveList = getSafeElementById("moves");
 
-const whiteNetMaterialEl = document.querySelector(".player-info.white-player .net-material");
-const blackNetMaterialEl = document.querySelector(".player-info.black-player .net-material");
+const whiteNetMaterialEl = safeQuerySelector(".player-info.white-player .net-material");
+const blackNetMaterialEl = safeQuerySelector(".player-info.black-player .net-material");
 
-const whiteCapturedPiecesDiv = document.querySelector(".player-info.white-player .info-pieces-container");
-const blackCapturedPiecesDiv = document.querySelector(".player-info.black-player .info-pieces-container");
+const whiteCapturedPiecesDiv = safeQuerySelector(".player-info.white-player .info-pieces-container");
+const blackCapturedPiecesDiv = safeQuerySelector(".player-info.black-player .info-pieces-container");
 
-const gameOverDialog = document.getElementById("game-over-dialog") as HTMLDialogElement;
+const gameOverDialog = getSafeElementById<HTMLDialogElement>("game-over-dialog");
 
-export function drawBoard(state, onMove = null) {
-  state.chessboardDiv.replaceChildren();
+export function drawBoard(state: BotGameState, onMove: ((fromSquare: string, toSquare: string, promotion?: string | null) => void) | null = null) {
+  state.chessboardDiv?.replaceChildren();
   for (let i = 0; i < 64; ++i) {
     const row = Math.floor(i / 8);
     const col = i % 8;
@@ -53,6 +55,7 @@ export function drawBoard(state, onMove = null) {
       if (state.selectedSquare) {
         const fromRow = state.selectedSquare.getAttribute("data-row");
         const fromCol = state.selectedSquare.getAttribute("data-col");
+        if (!fromRow || typeof fromRow !== 'number' || !fromCol || typeof fromCol !== 'number') return;
         const pieceCode = state.chessboardState[fromRow][fromCol];
 
         const myColor = state.playerColor === "white" ? "w" : state.playerColor === "black" ? "b" : null;
@@ -76,6 +79,7 @@ export function drawBoard(state, onMove = null) {
         if (piece) {
           const toRow = square.getAttribute("data-row");
           const toCol = square.getAttribute("data-col");
+          if (!toRow || typeof toRow !== 'number' || !toCol || typeof toCol !== 'number') return;
           const toPieceCode = state.chessboardState[toRow][toCol];
 
           if (toPieceCode.charAt(1) === state.currentTurn) {
@@ -91,6 +95,7 @@ export function drawBoard(state, onMove = null) {
 
       const clickedRow = square.getAttribute("data-row");
       const clickedCol = square.getAttribute("data-col");
+      if (!clickedRow || typeof clickedRow !== 'number' || !clickedCol || typeof clickedCol !== 'number') return;
       const pieceCode = state.chessboardState[clickedRow][clickedCol];
 
       const myColor = state.playerColor === "white" ? "w" : state.playerColor === "black" ? "b" : null;
@@ -103,22 +108,25 @@ export function drawBoard(state, onMove = null) {
       drawMoves(state, square);
     });
 
-    state.chessboardDiv.appendChild(square);
+    state.chessboardDiv?.appendChild(square);
   }
 }
 
-export function drawPiece(square, pieceCode) {
+export function drawPiece(square: HTMLElement, pieceCode: string) {
   square.innerHTML = getPieceHTML(pieceCode);
 }
 
-export function insertPiece(square, pieceCode) {
+export function insertPiece(square: HTMLElement, pieceCode: string) {
   square.insertAdjacentHTML("beforeend", getPieceHTML(pieceCode));
 }
 
-export function drawPieces(state) {
+export function drawPieces(state: GameState) {
+  if (!state.chessboardDiv || !state.chessboardDiv.children) throw new Error("No squares in chessboard div");
   for (const square of state.chessboardDiv.children) {
+    if (!(square instanceof HTMLElement)) return;
     const row = square.getAttribute("data-row");
     const col = square.getAttribute("data-col");
+    if (!row || typeof row !== 'number' || !col || typeof col !== 'number') return;
     const pieceCode = state.chessboardState[row][col];
 
     if (pieceCode === "") {
@@ -130,7 +138,7 @@ export function drawPieces(state) {
   }
 }
 
-export function drawMaterial(state) {
+export function drawMaterial(state: GameState) {
   const groups = [
     {
       type: "dark-piece",
@@ -152,6 +160,10 @@ export function drawMaterial(state) {
   };
 
   for (const { type, color, pieces, container } of groups) {
+    if (!container) continue;
+    if (color !== 'w' && color !== 'b') continue;
+
+
     container.replaceChildren();
     if (pieces === null) continue;
 
@@ -175,7 +187,7 @@ export function drawMaterial(state) {
   blackNetMaterialEl.textContent = formatter.format(points.black - points.white);
 }
 
-export function drawMoves(state, fromSquare) {
+export function drawMoves(state: GameState, fromSquare: HTMLElement) {
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
       const toPiece = state.chessboardState[r][c];
@@ -183,7 +195,7 @@ export function drawMoves(state, fromSquare) {
         continue;
       }
 
-      const toSquare = document.querySelector(`[data-row="${r}"][data-col="${c}"]`);
+      const toSquare = safeQuerySelector(`[data-row="${r}"][data-col="${c}"]`);
       if (!validateMove(state, fromSquare, toSquare)) {
         continue;
       }
@@ -201,25 +213,28 @@ export function drawMoves(state, fromSquare) {
   }
 }
 
-export function clearHighlights(squares) {
+export function clearHighlights(squares: HTMLElement[] | null) {
+  if (!squares || squares.length === 0) throw new Error("Squares node list is null orempty");
   squares.forEach((sq) => {
     sq.classList.remove("selected");
   });
 }
 
-export function clearHighlightedLastMoves(squares) {
+export function clearHighlightedLastMoves(squares: HTMLElement[] | null) {
+  if (!squares || squares.length === 0) throw new Error("Squares node list is null or empty");
   squares.forEach((sq) => {
     sq.classList.remove("highlighted");
   });
 }
 
-export function clearHighlightedMoves(squares) {
+export function clearHighlightedMoves(squares: HTMLElement[] | null) {
+  if (!squares || squares.length === 0) throw new Error("Squares node list is null or empty");
   squares.forEach((sq) => {
     sq.classList.remove("valid-move", "valid-capture");
   });
 }
 
-export function addToMoveTable(SAN) {
+export function addToMoveTable(SAN: string) {
   const moveEl = document.createElement("div");
   moveEl.className = "move";
   moveEl.textContent = SAN;
@@ -232,7 +247,7 @@ export function addToMoveTable(SAN) {
   moveList.appendChild(moveEl);
 }
 
-export function setMoveTable(sanHistory) {
+export function setMoveTable(sanHistory: string[]) {
   const html = new Array(sanHistory.length);
   for (let i = 0; i < sanHistory.length; i++) {
     html[i] = `<div class='move'>${sanHistory[i]}<span class='move-number'></span></div>`;
@@ -241,14 +256,14 @@ export function setMoveTable(sanHistory) {
   moveList.innerHTML = html.join(" ");
 }
 
-export function showEndDialog(title, reason) {
-  document.getElementById("game-over-title").textContent = title;
-  document.getElementById("game-over-reason").textContent = reason;
+export function showEndDialog(title: string, reason: string) {
+  getSafeElementById("game-over-title").textContent = title;
+  getSafeElementById("game-over-reason").textContent = reason;
   gameOverDialog.showModal();
 }
 
-export function displayEndOfGameConditions(state) {
-  document.querySelectorAll(".square.in-check").forEach((sq) => {
+export function displayEndOfGameConditions(state: GameState) {
+  safeQuerySelectorAll(".square.in-check").forEach((sq) => {
     sq.classList.remove("in-check");
   });
 
@@ -256,7 +271,7 @@ export function displayEndOfGameConditions(state) {
   const attackerColor = state.currentTurn === "w" ? "b" : "w";
 
   if (kingPos && isSquareAttacked(state.chessboardState, kingPos.row, kingPos.col, attackerColor)) {
-    const kingSquare = document.querySelector(`[data-row="${kingPos.row}"][data-col="${kingPos.col}"]`);
+    const kingSquare = safeQuerySelector(`[data-row="${kingPos.row}"][data-col="${kingPos.col}"]`);
     if (kingSquare) {
       kingSquare.classList.add("in-check");
     }
@@ -265,10 +280,10 @@ export function displayEndOfGameConditions(state) {
   if (isCheckmate(state, state.currentTurn)) {
     showEndDialog("Checkmate!", `${attackerColor === "w" ? "White" : "Black"} wins!`);
 
-    state.whiteInfoBar.classList.remove("active");
-    state.blackInfoBar.classList.remove("active");
+    state.whiteInfoBar?.classList.remove("active");
+    state.blackInfoBar?.classList.remove("active");
 
-    state.turnIndicator.textContent = "Checkmate!";
+    if (state.turnIndicator) state.turnIndicator.textContent = "Checkmate!";
 
     state.result = attackerColor === "w" ? "1-0" : "0-1";
     state.pgn = buildPGN(state);
@@ -279,10 +294,10 @@ export function displayEndOfGameConditions(state) {
   if (isStalemate(state)) {
     showEndDialog("Stalemate!", "It's a tie!");
 
-    state.whiteInfoBar.classList.remove("active");
-    state.blackInfoBar.classList.remove("active");
+    state.whiteInfoBar?.classList.remove("active");
+    state.blackInfoBar?.classList.remove("active");
 
-    state.turnIndicator.textContent = "Stalemate!";
+    if (state.turnIndicator) state.turnIndicator.textContent = "Stalemate!";
 
     state.result = "1/2-1/2";
     state.pgn = buildPGN(state);
@@ -296,10 +311,10 @@ export function displayEndOfGameConditions(state) {
       "The same position has occurred three times throughout entire the game! It is a tie!",
     );
 
-    state.whiteInfoBar.classList.remove("active");
-    state.blackInfoBar.classList.remove("active");
+    state.whiteInfoBar?.classList.remove("active");
+    state.blackInfoBar?.classList.remove("active");
 
-    state.turnIndicator.textContent = "Threefold Repetition!";
+    if (state.turnIndicator) state.turnIndicator.textContent = "Threefold Repetition!";
 
     state.result = "1/2-1/2";
     state.pgn = buildPGN(state);

@@ -1,6 +1,8 @@
-const playOtbButton = document.getElementById("play-otb");
-const playBotButton = document.getElementById("play-bot");
-const roomButton = document.getElementById("room-button");
+import { getSafeElementById } from './dom';
+
+const playOtbButton = getSafeElementById<HTMLButtonElement>("play-otb");
+const playBotButton = getSafeElementById<HTMLButtonElement>("play-bot");
+const roomButton = getSafeElementById<HTMLButtonElement>("room-button");
 
 playOtbButton.addEventListener("click", () => {
   window.location.href = "/play/local.html";

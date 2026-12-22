@@ -1,3 +1,5 @@
+export type PieceType = 'P' | 'N' | 'B' | 'R' | 'Q';
+
 export interface CastlingRights {
   wK: boolean;
   wQ: boolean;
@@ -20,8 +22,8 @@ export interface GameState {
   posHistory: Map<string, number>;
   fenHistory: string[];
   sanHistory: string[];
-  whiteCapturedPieces: string[];
-  blackCapturedPieces: string[];
+  whiteCapturedPieces: PieceType[];
+  blackCapturedPieces: PieceType[];
   gameType: string;
   result: "*" | "1-0" | "0-1" | "1/2-1/2";
   pgn: string;

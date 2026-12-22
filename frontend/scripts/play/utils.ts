@@ -1,4 +1,5 @@
-import { isCheck, isCheckmate } from "./chess.js";
+import { BotGameState, GameState, PieceType, type CastlingRights } from "./state";
+import { isCheck, isCheckmate } from "./chess";
 
 export const PIECE_VALUES = {
   P: 1,
@@ -8,24 +9,25 @@ export const PIECE_VALUES = {
   Q: 9,
 };
 
-export function getPieceHTML(pieceCode) {
+export function getPieceHTML(pieceCode: string) {
   const pieceColorClass = getPieceColorClass(pieceCode);
   return `<img src="/assets/pieces/${pieceCode.charAt(0).toUpperCase() + pieceCode.charAt(1)}.svg" class="piece ${pieceColorClass}" draggable="false" />`;
 }
 
-export function getTotalPoints(chessboardState, color) {
+export function getTotalPoints(chessboardState: string[][], color: 'w' | 'b') {
   let points = 0;
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
       const piece = chessboardState[r][c];
+      const pieceType = piece.charAt(1) as PieceType;
       if (!piece || piece.charAt(1) !== color) continue;
-      points += PIECE_VALUES[piece.charAt(0)] ?? 0;
+      points += PIECE_VALUES[pieceType] ?? 0;
     }
   }
   return points;
 }
 
-export function setStateFromFEN(state, FEN) {
+export function setStateFromFEN(state: GameState, FEN: string) {
   const parts = FEN.split(" ");
   const boardPart = parts[0];
   const board = Array.from({ length: 8 }, () => Array(8).fill(""));
@@ -41,9 +43,10 @@ export function setStateFromFEN(state, FEN) {
     if (col === 0) strIdx = 0;
 
     const char = rows[row][strIdx++];
+    if (!char) throw new Error(`Unexpected non-character in FEN`);
 
-    if (!isNaN(char)) {
-      const skip = Number(char);
+    const skip = Number(char);
+    if (!Number.isNaN(skip)) {
       square += skip - 1;
       continue;
     }
@@ -54,16 +57,16 @@ export function setStateFromFEN(state, FEN) {
 
   state.chessboardState = board;
 
-  const activeColor = parts[1];
+  const activeColor = parts[1] as 'w' | 'b';
   const castling = parts[2] || "-";
   const enPassantDestination = parts[3] || "-";
-  const halfmove = parts[4];
-  const fullmove = parts[5];
+  const halfmove = Number(parts[4]);
+  const fullmove = Number(parts[5]);
 
   state.currentTurn = activeColor;
 
   state.castlingRights = {
-    wk: castling.includes("K"),
+    wK: castling.includes("K"),
     wQ: castling.includes("Q"),
     bK: castling.includes("k"),
     bQ: castling.includes("q"),
@@ -82,7 +85,7 @@ export function setStateFromFEN(state, FEN) {
   state.fullmoveNum = fullmove;
 }
 
-export function getFEN(state) {
+export function getFEN(state: GameState) {
   let FEN = "";
 
   for (let r = 0; r < 8; r++) {
@@ -92,7 +95,7 @@ export function getFEN(state) {
       if (pieceCode === "") {
         const lastChar = FEN.at(-1);
 
-        if (lastChar >= "1" && lastChar <= "8") {
+        if (lastChar && lastChar >= "1" && lastChar <= "8") {
           FEN = FEN.slice(0, -1) + (Number(lastChar) + 1);
         } else {
           FEN += "1";
@@ -124,23 +127,26 @@ export function getFEN(state) {
 
   FEN += ` ${castlingString}`;
 
+  const row = Number(state.enPassantDestination.charAt(0));
+  const col = Number(state.enPassantDestination.charAt(1));
+
   FEN += state.enPassantDestination
-    ? ` ${getNotation(state.enPassantDestination.charAt(0), state.enPassantDestination.charAt(1))}`
+    ? ` ${getNotation(row, col)}`
     : " -";
 
-  FEN += ` ${state.halfmoveClock}`;
+  FEN += ` ${String(state.halfmoveClock)}`;
 
-  FEN += ` ${parseInt(state.fullmoveNum, 10)}`;
+  FEN += ` ${String(state.fullmoveNum)}`;
 
   return FEN;
 }
 
-export function getNotation(row, col) {
+export function getNotation(row: number, col: number) {
   const files = "abcdefgh";
   return `${files[col]}${8 - row}`;
 }
 
-export function getPieceColorClass(pieceCode) {
+export function getPieceColorClass(pieceCode: string) {
   const pieceColor = pieceCode.charAt(1);
 
   if (pieceColor === "") {
@@ -150,21 +156,24 @@ export function getPieceColorClass(pieceCode) {
   return pieceColor === "w" ? "light-piece" : "dark-piece";
 }
 
-export function getPosString(chessboardState, currentTurn, castlingRights) {
+export function getPosString(chessboardState: string[][], currentTurn: 'w' | 'b', castlingRights: CastlingRights) {
   const boardStr = chessboardState.map((row) => row.map((cell) => cell || ".").join("")).join("/");
   const castlingRightsStr = Object.values(castlingRights).map(Number).join("");
   return `${boardStr} ${currentTurn} ${castlingRightsStr}`;
 }
 
-export function toSAN(state, fromSquare, fromPieceCode, toSquare, isCapture, isCastle = false, promotionPiece) {
+export function toSAN(state: GameState, fromSquare: HTMLElement, fromPieceCode: string, toSquare: HTMLElement, isCapture: boolean, isCastle = false, promotionPiece: string) {
   const fromSquareCode = fromSquare.getAttribute("data-notation");
   const toSquareCode = toSquare.getAttribute("data-notation");
+
+  if (!fromSquareCode) throw new Error("From square is null");
 
   const fromCol = Number(fromSquare.getAttribute("data-col"));
   const toCol = Number(toSquare.getAttribute("data-col"));
 
   const pieceType = fromPieceCode[0];
-  const prefix = pieceType === "P" ? (isCapture && fromSquareCode[0]) || "" : pieceType;
+  const fromFile = fromSquareCode[0];
+  const prefix = pieceType === "P" ? (isCapture && fromFile) || "" : pieceType;
   const captureSign = isCapture ? "x" : "";
   const promotion = promotionPiece ? `=${promotionPiece}` : "";
   const suffix = (isCheckmate(state, state.currentTurn) && "#") || (isCheck(state, state.currentTurn) && "+") || "";
@@ -186,7 +195,7 @@ export function toPGNDate(date = new Date()) {
   return `${year}.${month}.${day}`;
 }
 
-export function buildPGN(state) {
+export function buildPGN(state: BotGameState) {
   let PGN = "";
   PGN += `[Event "${state.gameType}"]\n`;
   PGN += '[Site "TNChess"]\n';
