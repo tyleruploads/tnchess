@@ -123,17 +123,6 @@
       </p>
       <button command="close" commandfor="license-dialog">Close</button>
     </dialog>
-
-    <script type="module">
-      try {
-        const { Maia3 } = await new Function('u', 'return import(u)')('/maia3.js');
-        window.Maia3 = Maia3;
-        window.dispatchEvent(new Event("maia3-ready"));
-      } catch (err) {
-        window.maia3LoadError = err;
-        window.dispatchEvent(new Event("maia3-error"));
-      }
-    </script>
     <script src="/scripts/play/bot.ts" type="module"></script>
   </body>
 </html>

@@ -39,39 +39,22 @@ function uciToMove(uci) {
   return { fromRow, fromCol, toRow, toCol, promotion };
 }
 
-async function getMaiaClient(state) {
-  if (window.maia3LoadError) {
-    state.useServer = true;
-    throw window.maia3LoadError;
-  }
-
-  if (!window.Maia3) {
-    await new Promise((resolve, reject) => {
-      window.addEventListener("maia3-ready", resolve, { once: true });
-      window.addEventListener(
-        "maia3-error",
-        () => {
-          reject(new Error("Failed to load Maia3 module"));
-          state.useServer = true;
-        },
-        { once: true },
-      );
-    });
-  }
-
+async function getMaiaClient(state: BotGameState): Promise<Maia3> {
   if (!state.maiaClient) {
-    state.maiaClient = new window.Maia3({
+    const client = new Maia3({
       url: "/models/maia3_5m.onnx",
       wasmPaths: "/ort/",
       executionProviders: ["wasm"],
     });
-    await state.maiaClient.load();
+    setIfExists(state, "maiaClient", client);
+    await client.load();
+    return client;
   }
 
-  return state.maiaClient;
+  return state.maiaClient as Maia3;
 }
 
-export async function getMaiaMoveServerFallback(state) {
+export async function getMaiaMoveServerFallback(state: BotGameState) {
   const API_URL = "https://api.tnchess.dino.icu/maiaPredict";
 
   try {

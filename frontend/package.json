@@ -13,5 +13,8 @@
   "devDependencies": {
     "typescript": "^7.1.2",
     "vite": "^8.4.4"
+  },
+  "dependencies": {
+    "maia3-js": "^0.2.0"
   }
 }
