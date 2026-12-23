@@ -81,19 +81,19 @@ export async function getMaiaMoveServerFallback(state: BotGameState) {
     });
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      const err: Error & { status?: number } = new Error(errorData.error || `HTTP Error ${response.status}`);
+      const errorData: unknown = await response.json().catch(() => ({}));
+      let errorMessage = `HTTP Error ${String(response.status)}`;
+      if (typeof errorData === 'object' && errorData !== null && 'error' in errorData && typeof errorData.error === 'string' && errorData.error.trim().length > 0) errorMessage = errorData.error;
+      const err: Error & { status?: number } = new Error(errorMessage);
       err.status = response.status;
       throw err;
     }
 
-    const data = await response.json();
+    const data: unknown = await response.json();
 
-    if (!data.bestMove) {
-      throw new Error("Server response does not include bestMove JSON key");
-    }
+    if (!data || typeof data !== 'object' || !('bestMove' in data) || !data.bestMove || typeof data.bestMove !== 'string' || data.bestMove.length === 0) throw new Error("Response from server does not include bestMove key");
 
-    return data;
+    return { bestMove: data.bestMove };
   } catch (error) {
     if (error instanceof Error && error.name === "TimeoutError") {
       const err: Error & { code?: string } = new Error(`Request for server response timed out.`);
@@ -126,7 +126,7 @@ export async function makeMaiaMove(state: BotGameState) {
           topP: state.MAIA_TOP_P,
         });
       } catch (error) {
-        console.error(`Error generating Maia3 prediction locally: ${error}. Using remote server instead.`);
+        console.error("Error generating Maia3 prediction locally. Using remote server instead:", error);
         prediction = await getMaiaMoveServerFallback(state);
         state.useServer = true;
       }
@@ -134,7 +134,7 @@ export async function makeMaiaMove(state: BotGameState) {
       prediction = await getMaiaMoveServerFallback(state);
     }
 
-    const parsed = uciToMove(prediction?.bestMove);
+    const parsed = uciToMove(prediction.bestMove);
     let fromSquare = null;
     let toSquare = null;
 
