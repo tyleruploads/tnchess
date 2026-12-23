@@ -1,6 +1,6 @@
 import { getSafeElementById } from "./dom";
 
-const maiaEloSlider = getSafeElementById<HTMLInputElmement>("maia-elo-slider");
+const maiaEloSlider = getSafeElementById<HTMLInputElement>("maia-elo-slider");
 const maiaTemperatureSlider = getSafeElementById<HTMLInputElement>("maia-temperature-slider");
 const maiaTopPSlider = getSafeElementById<HTMLInputElement>("maia-topP-slider");
 const maiaEloOut = getSafeElementById<HTMLOutputElement>("maia-elo-out");
