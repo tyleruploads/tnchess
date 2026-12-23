@@ -30,7 +30,7 @@ export function getTotalPoints(chessboardState: string[][], color: 'w' | 'b') {
 export function setStateFromFEN(state: GameState, FEN: string) {
   const parts = FEN.split(" ");
   const boardPart = parts[0];
-  const board = Array.from({ length: 8 }, () => Array(8).fill(""));
+  const board = Array.from({ length: 8 }, () => Array<string>(8).fill(""));
 
   const rows = boardPart.split("/");
 
