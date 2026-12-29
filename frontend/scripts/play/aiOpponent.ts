@@ -1,6 +1,6 @@
 import { GameState, BotGameState } from "./state";
 import { safeQuerySelector } from "../dom";
-import { setIfExists } from "../helpers";
+import { setIfExists, safeJson } from "../helpers";
 import { Maia3 } from 'maia3-js/web';
 import { validateMove, movePiece } from "./chess.js";
 import { clearHighlights, clearHighlightedMoves } from "./ui.js";
@@ -81,12 +81,9 @@ export async function getMaiaMoveServerFallback(state: BotGameState) {
     });
 
     if (!response.ok) {
-      const errorData: unknown = await response.json().catch(() => ({}));
-      let errorMessage = `HTTP Error ${String(response.status)}`;
-      if (typeof errorData === 'object' && errorData !== null && 'error' in errorData && typeof errorData.error === 'string' && errorData.error.trim().length > 0) errorMessage = errorData.error;
-      const err: Error & { status?: number } = new Error(errorMessage);
-      err.status = response.status;
-      throw err;
+      const errBody = await safeJson<{ error?: unknown }>(response, {});
+      const errorMessage = typeof errBody.error === "string" && errBody.error.trim() !== "" ? errBody.error : `Request failed with status ${response.status}`;
+      throw new Error(errorMessage);
     }
 
     const data: unknown = await response.json();
