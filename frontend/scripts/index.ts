@@ -1,4 +1,4 @@
-import { getSafeElementById } from './dom';
+import { getSafeElementById } from "./dom";
 
 const playOtbButton = getSafeElementById<HTMLButtonElement>("play-otb");
 const playBotButton = getSafeElementById<HTMLButtonElement>("play-bot");

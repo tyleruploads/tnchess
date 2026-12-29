@@ -1,4 +1,4 @@
-export type PieceType = 'P' | 'N' | 'B' | 'R' | 'Q';
+export type PieceType = "P" | "N" | "B" | "R" | "Q";
 
 export interface CastlingRights {
   wK: boolean;
@@ -93,7 +93,7 @@ export function createGameState(overrides: Partial<GameState> = {}): GameState {
   };
 }
 
-export function createBotGameState(overrides: Partial<BotGameState> = {}):BotGameState {
+export function createBotGameState(overrides: Partial<BotGameState> = {}): BotGameState {
   return {
     ...createGameState({
       ...(overrides as Partial<GameState>),
@@ -106,10 +106,10 @@ export function createBotGameState(overrides: Partial<BotGameState> = {}):BotGam
     MAIA_TOP_P: 0.9,
     useServer: false,
     ...overrides,
-  }
+  };
 }
 
-export function createRoomGameState(overrides: Partial<RoomGameState> = {}):RoomGameState {
+export function createRoomGameState(overrides: Partial<RoomGameState> = {}): RoomGameState {
   return {
     ...createGameState({
       ...(overrides as Partial<GameState>),
@@ -118,5 +118,5 @@ export function createRoomGameState(overrides: Partial<RoomGameState> = {}):Room
     initialSetup: null,
     hasJoined: false,
     ...overrides,
-  }
+  };
 }

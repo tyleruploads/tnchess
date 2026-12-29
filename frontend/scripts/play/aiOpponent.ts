@@ -1,7 +1,7 @@
 import { GameState, BotGameState } from "./state";
 import { safeQuerySelector } from "../dom";
 import { setIfExists, safeJson } from "../helpers";
-import { Maia3 } from 'maia3-js/web';
+import { Maia3 } from "maia3-js/web";
 import { validateMove, movePiece } from "./chess.js";
 import { clearHighlights, clearHighlightedMoves } from "./ui.js";
 import { getFEN } from "./utils.js";
@@ -9,7 +9,7 @@ import { getFEN } from "./utils.js";
 function findRandomLegalMove(state: GameState) {
   const legalMoves = [];
 
-  if (!state.squares || state.squares.length === 0) throw new TypeError('Missing required property in state: squares');
+  if (!state.squares || state.squares.length === 0) throw new TypeError("Missing required property in state: squares");
 
   for (const fromSquare of state.squares) {
     const r = Number(fromSquare.getAttribute("data-row"));
@@ -82,13 +82,24 @@ export async function getMaiaMoveServerFallback(state: BotGameState) {
 
     if (!response.ok) {
       const errBody = await safeJson<{ error?: unknown }>(response, {});
-      const errorMessage = typeof errBody.error === "string" && errBody.error.trim() !== "" ? errBody.error : `Request failed with status ${response.status}`;
+      const errorMessage =
+        typeof errBody.error === "string" && errBody.error.trim() !== ""
+          ? errBody.error
+          : `Request failed with status ${response.status}`;
       throw new Error(errorMessage);
     }
 
     const data: unknown = await response.json();
 
-    if (!data || typeof data !== 'object' || !('bestMove' in data) || !data.bestMove || typeof data.bestMove !== 'string' || data.bestMove.length === 0) throw new Error("Response from server does not include bestMove key");
+    if (
+      !data ||
+      typeof data !== "object" ||
+      !("bestMove" in data) ||
+      !data.bestMove ||
+      typeof data.bestMove !== "string" ||
+      data.bestMove.length === 0
+    )
+      throw new Error("Response from server does not include bestMove key");
 
     return { bestMove: data.bestMove };
   } catch (error) {
@@ -165,7 +176,8 @@ export async function makeMaiaMove(state: BotGameState) {
     fromSquare.classList.add("highlighted");
     toSquare.classList.add("highlighted");
   } catch (err) {
-    if (err instanceof Error && err.stack) console.warn("Maia3 move generation failed. Fallbacking to random legal move. The error is: ", err?.stack);
+    if (err instanceof Error && err.stack)
+      console.warn("Maia3 move generation failed. Fallbacking to random legal move. The error is: ", err?.stack);
     state.useServer = true;
     const fallback = findRandomLegalMove(state);
     if (!fallback) return;

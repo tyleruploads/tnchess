@@ -14,7 +14,7 @@ const PGNText = safeQuerySelector("#pgn-text");
 
 const state = createGameState();
 
-if (document.readyState === 'loading') {
+if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", startGame);
 } else {
   startGame();

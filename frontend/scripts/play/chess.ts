@@ -11,7 +11,7 @@ import {
 import { getNotation, getFEN, getPosString, toSAN, buildPGN } from "./utils.js";
 import { makeMaiaMove } from "./aiOpponent.js";
 
-export function findKing(chessboardState: string[][], color: 'w' | 'b') {
+export function findKing(chessboardState: string[][], color: "w" | "b") {
   const kingCode = `K${color}`;
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
@@ -50,7 +50,7 @@ export function isSquareAttacked(chessboardState: string[][], row: number, col: 
   return false;
 }
 
-export function isCheck(state: GameState, defenderColor: 'w' | 'b') {
+export function isCheck(state: GameState, defenderColor: "w" | "b") {
   const kingPos = findKing(state.chessboardState, defenderColor);
 
   if (!kingPos) return false;
@@ -59,7 +59,7 @@ export function isCheck(state: GameState, defenderColor: 'w' | 'b') {
   return isSquareAttacked(state.chessboardState, kingPos.row, kingPos.col, enemyColor);
 }
 
-export function isCheckmate(state: GameState, defenderColor: 'w' | 'b') {
+export function isCheckmate(state: GameState, defenderColor: "w" | "b") {
   const kingPos = findKing(state.chessboardState, defenderColor);
   const enemyColor = defenderColor === "w" ? "b" : "w";
 
@@ -222,7 +222,14 @@ export function validateMove(state: GameState, fromSquare: HTMLElement, toSquare
   return !isInCheck;
 }
 
-export function isValidCastle(fromRow: number, fromCol: number, toRow: number, toCol: number, state: GameState, color: 'w' | 'b') {
+export function isValidCastle(
+  fromRow: number,
+  fromCol: number,
+  toRow: number,
+  toCol: number,
+  state: GameState,
+  color: "w" | "b",
+) {
   const homeRow = color === "w" ? 7 : 0;
   if (fromRow !== homeRow || fromCol !== 4) return false;
 
@@ -297,7 +304,7 @@ export function getPromotionChoice(state: GameState): Promise<"q" | "r" | "b" | 
 
     const onButtonClick = ((event: TypedEvent<HTMLButtonElement>) => {
       const piece = event.currentTarget.getAttribute("data-piece")?.toUpperCase();
-      if (piece !== 'b' && piece !== 'n' && piece !== 'q' && piece !== 'r') return;
+      if (piece !== "b" && piece !== "n" && piece !== "q" && piece !== "r") return;
 
       buttons.forEach((btn) => {
         btn.removeEventListener("click", onButtonClick);
@@ -323,7 +330,15 @@ export async function movePiece(
   fromSquare: HTMLElement,
   toSquare: HTMLElement,
   aiPromotion: string | null = null,
-  { isRoom = false, fromServer = false, onMove = null }: { isRoom?: boolean, fromServer?: boolean, onMove?: ((fromSquare: string, toSquare: string, promotion?: string | null) => void) | null } = {},
+  {
+    isRoom = false,
+    fromServer = false,
+    onMove = null,
+  }: {
+    isRoom?: boolean;
+    fromServer?: boolean;
+    onMove?: ((fromSquare: string, toSquare: string, promotion?: string | null) => void) | null;
+  } = {},
 ) {
   const fromRow = parseInt(fromSquare.getAttribute("data-row") ?? "", 10);
   const fromCol = parseInt(fromSquare.getAttribute("data-col") ?? "", 10);
@@ -331,7 +346,7 @@ export async function movePiece(
   const toCol = parseInt(toSquare.getAttribute("data-col") ?? "", 10);
   const fromPieceCode = state.chessboardState[fromRow][fromCol];
   const fromPieceType = state.chessboardState[fromRow][fromCol].charAt(0);
-  const fromPieceColor = state.chessboardState[fromRow][fromCol].charAt(1) as 'w' | 'b';
+  const fromPieceColor = state.chessboardState[fromRow][fromCol].charAt(1) as "w" | "b";
   const toPieceCode = state.chessboardState[toRow][toCol];
 
   const fromSquareNotation = getNotation(fromRow, fromCol);

@@ -48,7 +48,7 @@ async function handleSubmit(e: SubmitEvent) {
 
   const data = Object.fromEntries(new FormData(form));
 
-  if (!data.roomName || typeof data.roomName !== 'string') throw new Error("roomName is not in form data");
+  if (!data.roomName || typeof data.roomName !== "string") throw new Error("roomName is not in form data");
   const roomName = String(data.roomName ?? "").trim();
 
   const response = await fetch(`${serverAddress}/games/make`, {
@@ -74,7 +74,7 @@ async function handleSubmit(e: SubmitEvent) {
   if (!result.gameId) throw new Error("Missing gameId in server response");
 
   window.location.href = `/play/room.html?gameId=${encodeURIComponent(result.gameId)}`;
-};
+}
 
 async function pullRoomsLoop(): Promise<void> {
   try {
@@ -82,7 +82,9 @@ async function pullRoomsLoop(): Promise<void> {
   } catch (err) {
     console.error("Room pulling failed:", err);
   } finally {
-    setTimeout(() => { void pullRoomsLoop() }, 5000);
+    setTimeout(() => {
+      void pullRoomsLoop();
+    }, 5000);
   }
 }
 
@@ -114,37 +116,38 @@ async function pullRooms() {
 
     roomJoinBtn.addEventListener("click", () => {
       void (async () => {
-      roomJoinBtn.disabled = true;
+        roomJoinBtn.disabled = true;
 
-      try {
-        const joinResponse = await fetch(`${serverAddress}/games/${encodeURIComponent(gameId)}/join`, {
-          method: "POST",
-        });
+        try {
+          const joinResponse = await fetch(`${serverAddress}/games/${encodeURIComponent(gameId)}/join`, {
+            method: "POST",
+          });
 
-        const data = await safeJson<JoinResponse>(joinResponse, {});
-        if (!response.ok) {
-          const errorMessage = typeof data?.error === 'string' ? data.error : `HTTP Error ${response?.status} when joining room`;
-          throw new Error(errorMessage);
+          const data = await safeJson<JoinResponse>(joinResponse, {});
+          if (!response.ok) {
+            const errorMessage =
+              typeof data?.error === "string" ? data.error : `HTTP Error ${response?.status} when joining room`;
+            throw new Error(errorMessage);
+          }
+
+          if (!data.gameId) {
+            throw new Error("Missing gameId for game in games list from server response");
+          }
+
+          sessionStorage.setItem(
+            `room:${data.gameId}`,
+            JSON.stringify({
+              gameId: data.gameId,
+              player: data.player,
+              playerToken: data.playerToken,
+            }),
+          );
+
+          window.location.href = `/play/room.html?gameId=${encodeURIComponent(data.gameId)}`;
+        } catch (err) {
+          console.error(err);
+          roomJoinBtn.disabled = false;
         }
-
-        if (!data.gameId) {
-          throw new Error("Missing gameId for game in games list from server response");
-        }
-
-        sessionStorage.setItem(
-          `room:${data.gameId}`,
-          JSON.stringify({
-            gameId: data.gameId,
-            player: data.player,
-            playerToken: data.playerToken,
-          }),
-        );
-
-        window.location.href = `/play/room.html?gameId=${encodeURIComponent(data.gameId)}`;
-      } catch (err) {
-        console.error(err);
-        roomJoinBtn.disabled = false;
-      }
       });
     });
 

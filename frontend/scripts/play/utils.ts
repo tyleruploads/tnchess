@@ -14,7 +14,7 @@ export function getPieceHTML(pieceCode: string) {
   return `<img src="/assets/pieces/${pieceCode.charAt(0).toUpperCase() + pieceCode.charAt(1)}.svg" class="piece ${pieceColorClass}" draggable="false" />`;
 }
 
-export function getTotalPoints(chessboardState: string[][], color: 'w' | 'b') {
+export function getTotalPoints(chessboardState: string[][], color: "w" | "b") {
   let points = 0;
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
@@ -57,7 +57,7 @@ export function setStateFromFEN(state: GameState, FEN: string) {
 
   state.chessboardState = board;
 
-  const activeColor = parts[1] as 'w' | 'b';
+  const activeColor = parts[1] as "w" | "b";
   const castling = parts[2] || "-";
   const enPassantDestination = parts[3] || "-";
   const halfmove = Number(parts[4]);
@@ -130,9 +130,7 @@ export function getFEN(state: GameState) {
   const row = Number(state.enPassantDestination.charAt(0));
   const col = Number(state.enPassantDestination.charAt(1));
 
-  FEN += state.enPassantDestination
-    ? ` ${getNotation(row, col)}`
-    : " -";
+  FEN += state.enPassantDestination ? ` ${getNotation(row, col)}` : " -";
 
   FEN += ` ${String(state.halfmoveClock)}`;
 
@@ -156,13 +154,21 @@ export function getPieceColorClass(pieceCode: string) {
   return pieceColor === "w" ? "light-piece" : "dark-piece";
 }
 
-export function getPosString(chessboardState: string[][], currentTurn: 'w' | 'b', castlingRights: CastlingRights) {
+export function getPosString(chessboardState: string[][], currentTurn: "w" | "b", castlingRights: CastlingRights) {
   const boardStr = chessboardState.map((row) => row.map((cell) => cell || ".").join("")).join("/");
   const castlingRightsStr = Object.values(castlingRights).map(Number).join("");
   return `${boardStr} ${currentTurn} ${castlingRightsStr}`;
 }
 
-export function toSAN(state: GameState, fromSquare: HTMLElement, fromPieceCode: string, toSquare: HTMLElement, isCapture: boolean, isCastle = false, promotionPiece: string) {
+export function toSAN(
+  state: GameState,
+  fromSquare: HTMLElement,
+  fromPieceCode: string,
+  toSquare: HTMLElement,
+  isCapture: boolean,
+  isCastle = false,
+  promotionPiece: string,
+) {
   const fromSquareCode = fromSquare.getAttribute("data-notation");
   const toSquareCode = toSquare.getAttribute("data-notation");
 
