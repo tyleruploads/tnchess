@@ -53,7 +53,7 @@ app.use(shortLimiter, longLimiter);
 app.use(express.json({ limit: "50kb" })); // To parse incoming JSON payloads
 
 const BANNED_UNICODE_RE =
-  /[\p{Cc}\p{Cf}\p{Mn}\p{Me}\p{Mc}\p{Co}\p{Cn}\u2800\u3164\uFB50-\uFDFF\u0640<>\u2329\u232A\u27E8\u27E9\u3008\u3009\uFF1C\uFF1E"'`&#|\/\\\u115F\u1160\uFFA0\u303F\u102A\u0BF5\u0Bf8\u2E3A\u2E3B\uA9C1\uA9C5\uFF02\uFF07\uFF0F\uFF3C]|[^\S ]/u;
+  /[\p{Cc}\p{Cf}\p{Mn}\p{Me}\p{Mc}\p{Co}\p{Cn}\u2800\u3164\uFB50-\uFDFF\u0640<>\u2329\u232A\u27E8\u27E9\u3008\u3009\uFF1C\uFF1E"'`&#|/\\\u115F\u1160\uFFA0\u303F\u102A\u0BF5\u0Bf8\u2E3A\u2E3B\uA9C1\uA9C5\uFF02\uFF07\uFF0F\uFF3C]|[^\S ]/u;
 
 const TextSchema = z
   .string()
