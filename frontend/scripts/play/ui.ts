@@ -21,7 +21,10 @@ const blackCapturedPiecesDiv = safeQuerySelector(".player-info.black-player .inf
 
 const gameOverDialog = getSafeElementById<HTMLDialogElement>("game-over-dialog");
 
-export function drawBoard(state: BotGameState, onMove: ((fromSquare: string, toSquare: string, promotion?: string | null) => void) | null = null) {
+export function drawBoard(
+  state: BotGameState,
+  onMove: ((fromSquare: string, toSquare: string, promotion?: string | null) => void) | null = null,
+) {
   state.chessboardDiv?.replaceChildren();
   for (let i = 0; i < 64; ++i) {
     const row = Math.floor(i / 8);
@@ -39,73 +42,75 @@ export function drawBoard(state: BotGameState, onMove: ((fromSquare: string, toS
     square.setAttribute("data-col", String(col));
 
     square.addEventListener("click", () => {
-      if (state.gameType === "AI" && (state.currentTurn === "b" || state.maiaBusy)) return;
+      void (async () => {
+        if (state.gameType === "AI" && (state.currentTurn === "b" || state.maiaBusy)) return;
 
-      const piece = square.querySelector(".piece");
+        const piece = square.querySelector(".piece");
 
-      if (!state.selectedSquare && !piece) return;
+        if (!state.selectedSquare && !piece) return;
 
-      if (square === state.selectedSquare) {
-        clearHighlights(state.squares);
-        state.selectedSquare = null;
-        clearHighlightedMoves(state.squares);
-        return;
-      }
+        if (square === state.selectedSquare) {
+          clearHighlights(state.squares);
+          state.selectedSquare = null;
+          clearHighlightedMoves(state.squares);
+          return;
+        }
 
-      if (state.selectedSquare) {
-        const fromRow = state.selectedSquare.getAttribute("data-row");
-        const fromCol = state.selectedSquare.getAttribute("data-col");
-        if (!fromRow || typeof fromRow !== 'number' || !fromCol || typeof fromCol !== 'number') return;
-        const pieceCode = state.chessboardState[fromRow][fromCol];
+        if (state.selectedSquare) {
+          const fromRow = state.selectedSquare.getAttribute("data-row");
+          const fromCol = state.selectedSquare.getAttribute("data-col");
+          if (!fromRow || typeof fromRow !== "number" || !fromCol || typeof fromCol !== "number") return;
+          const pieceCode = state.chessboardState[fromRow][fromCol];
+
+          const myColor = state.playerColor === "white" ? "w" : state.playerColor === "black" ? "b" : null;
+          if (pieceCode.charAt(1) !== state.currentTurn || (myColor && pieceCode.charAt(1) !== myColor)) return;
+
+          if (validateMove(state, state.selectedSquare, square)) {
+            await movePiece(state, state.selectedSquare, square, null, {
+              isRoom: Boolean(state.playerColor),
+              fromServer: false,
+              onMove,
+            });
+            clearHighlights(state.squares);
+            clearHighlightedLastMoves(state.squares);
+            clearHighlightedMoves(state.squares);
+            square.classList.add("highlighted");
+            state.selectedSquare.classList.add("highlighted");
+            state.selectedSquare = null;
+            return;
+          }
+
+          if (piece) {
+            const toRow = square.getAttribute("data-row");
+            const toCol = square.getAttribute("data-col");
+            if (!toRow || typeof toRow !== "number" || !toCol || typeof toCol !== "number") return;
+            const toPieceCode = state.chessboardState[toRow][toCol];
+
+            if (toPieceCode.charAt(1) === state.currentTurn) {
+              clearHighlights(state.squares);
+              clearHighlightedMoves(state.squares);
+              state.selectedSquare = square;
+              square.classList.add("selected");
+              drawMoves(state, square);
+            }
+          }
+          return;
+        }
+
+        const clickedRow = square.getAttribute("data-row");
+        const clickedCol = square.getAttribute("data-col");
+        if (!clickedRow || typeof clickedRow !== "number" || !clickedCol || typeof clickedCol !== "number") return;
+        const pieceCode = state.chessboardState[clickedRow][clickedCol];
 
         const myColor = state.playerColor === "white" ? "w" : state.playerColor === "black" ? "b" : null;
         if (pieceCode.charAt(1) !== state.currentTurn || (myColor && pieceCode.charAt(1) !== myColor)) return;
 
-        if (validateMove(state, state.selectedSquare, square)) {
-          await movePiece(state, state.selectedSquare, square, null, {
-            isRoom: Boolean(state.playerColor),
-            fromServer: false,
-            onMove,
-          });
-          clearHighlights(state.squares);
-          clearHighlightedLastMoves(state.squares);
-          clearHighlightedMoves(state.squares);
-          square.classList.add("highlighted");
-          state.selectedSquare.classList.add("highlighted");
-          state.selectedSquare = null;
-          return;
-        }
-
-        if (piece) {
-          const toRow = square.getAttribute("data-row");
-          const toCol = square.getAttribute("data-col");
-          if (!toRow || typeof toRow !== 'number' || !toCol || typeof toCol !== 'number') return;
-          const toPieceCode = state.chessboardState[toRow][toCol];
-
-          if (toPieceCode.charAt(1) === state.currentTurn) {
-            clearHighlights(state.squares);
-            clearHighlightedMoves(state.squares);
-            state.selectedSquare = square;
-            square.classList.add("selected");
-            drawMoves(state, square);
-          }
-        }
-        return;
-      }
-
-      const clickedRow = square.getAttribute("data-row");
-      const clickedCol = square.getAttribute("data-col");
-      if (!clickedRow || typeof clickedRow !== 'number' || !clickedCol || typeof clickedCol !== 'number') return;
-      const pieceCode = state.chessboardState[clickedRow][clickedCol];
-
-      const myColor = state.playerColor === "white" ? "w" : state.playerColor === "black" ? "b" : null;
-      if (pieceCode.charAt(1) !== state.currentTurn || (myColor && pieceCode.charAt(1) !== myColor)) return;
-
-      clearHighlights(state.squares);
-      clearHighlightedMoves(state.squares);
-      state.selectedSquare = square;
-      square.classList.add("selected");
-      drawMoves(state, square);
+        clearHighlights(state.squares);
+        clearHighlightedMoves(state.squares);
+        state.selectedSquare = square;
+        square.classList.add("selected");
+        drawMoves(state, square);
+      });
     });
 
     state.chessboardDiv?.appendChild(square);
@@ -126,7 +131,7 @@ export function drawPieces(state: GameState) {
     if (!(square instanceof HTMLElement)) return;
     const row = square.getAttribute("data-row");
     const col = square.getAttribute("data-col");
-    if (!row || typeof row !== 'number' || !col || typeof col !== 'number') return;
+    if (!row || typeof row !== "number" || !col || typeof col !== "number") return;
     const pieceCode = state.chessboardState[row][col];
 
     if (pieceCode === "") {
@@ -161,8 +166,7 @@ export function drawMaterial(state: GameState) {
 
   for (const { type, color, pieces, container } of groups) {
     if (!container) continue;
-    if (color !== 'w' && color !== 'b') continue;
-
+    if (color !== "w" && color !== "b") continue;
 
     container.replaceChildren();
     if (pieces === null) continue;
