@@ -1,14 +1,54 @@
 import { getSafeElementById } from "./dom";
+import { safeJson } from "./helpers";
 
 const form = getSafeElementById<HTMLFormElement>("game-form");
 const roomsDiv = getSafeElementById("rooms-div");
 
 const serverAddress = "https://api.tnchess.dino.icu";
 
-form.addEventListener("submit", async (e) => {
+interface RoomResponse {
+  gameId?: string;
+  player?: string;
+  playerToken?: string;
+}
+
+type GameEndReason = "checkmate" | "stalemate" | "threefold repetition" | "insufficient material" | "draw";
+
+interface GameOverData {
+  reason: GameEndReason;
+  winner: "white" | "black" | null;
+}
+
+interface JoinResponse {
+  type?: "joined";
+  gameId?: string;
+  player?: "white" | "black";
+  playerToken?: string;
+  fen?: string;
+  sanHistory?: string[];
+  lastFromSquare?: string | null;
+  lastToSquare?: string | null;
+  turn?: "w" | "b";
+  isGameOver?: boolean;
+  gameOver?: GameOverData | null;
+  error?: string;
+}
+
+interface RoomsListResponse {
+  gameIds?: string[];
+}
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  void handleSubmit(e);
+});
+
+async function handleSubmit(e: SubmitEvent) {
   e.preventDefault();
 
   const data = Object.fromEntries(new FormData(form));
+
+  if (!data.roomName || typeof data.roomName !== 'string') throw new Error("roomName is not in form data");
   const roomName = String(data.roomName ?? "").trim();
 
   const response = await fetch(`${serverAddress}/games/make`, {
@@ -18,10 +58,10 @@ form.addEventListener("submit", async (e) => {
   });
 
   if (!response.ok) {
-    const errBody = await response.json().catch(() => ({}));
+    const errBody = await safeJson<{ error?: string }>(response, {});
     throw new Error(errBody.error || `HTTP Error ${response.status} when making room`);
   }
-  const result = await response.json();
+  const result = await safeJson<RoomResponse>(response, {});
   sessionStorage.setItem(
     `room:${result.gameId}`,
     JSON.stringify({
@@ -31,27 +71,29 @@ form.addEventListener("submit", async (e) => {
     }),
   );
 
-  window.location.href = `/play/room.html?gameId=${encodeURIComponent(result.gameId)}`;
-});
+  if (!result.gameId) throw new Error("Missing gameId in server response");
 
-async function pullRoomsLoop() {
+  window.location.href = `/play/room.html?gameId=${encodeURIComponent(result.gameId)}`;
+};
+
+async function pullRoomsLoop(): Promise<void> {
   try {
     if (!document.hidden) await pullRooms();
   } catch (err) {
     console.error("Room pulling failed:", err);
   } finally {
-    setTimeout(pullRoomsLoop, 5000);
+    setTimeout(() => { void pullRoomsLoop() }, 5000);
   }
 }
 
 async function pullRooms() {
   const response = await fetch(`${serverAddress}/games/list`);
   if (!response.ok) {
-    const errBody = await response.json().catch(() => ({}));
+    const errBody = await safeJson<{ error?: string }>(response, {});
     throw new Error(errBody.error || `HTTP Error ${response.status} when pulling rooms`);
   }
 
-  const result = await response.json();
+  const result = await safeJson<RoomsListResponse>(response, {});
 
   if (!result.gameIds || result.gameIds.length === 0) {
     const p = document.createElement("p");
@@ -70,7 +112,8 @@ async function pullRooms() {
     roomNameSpan.textContent = `Room: ${gameId}`;
     roomJoinBtn.textContent = "Join!";
 
-    roomJoinBtn.addEventListener("click", async () => {
+    roomJoinBtn.addEventListener("click", () => {
+      void (async () => {
       roomJoinBtn.disabled = true;
 
       try {
@@ -78,9 +121,14 @@ async function pullRooms() {
           method: "POST",
         });
 
-        const data = await joinResponse.json().catch(() => ({}));
+        const data = await safeJson<JoinResponse>(joinResponse, {});
         if (!response.ok) {
-          throw new Error(data.error || `HTTP Error ${response.status} when joining room`);
+          const errorMessage = typeof data?.error === 'string' ? data.error : `HTTP Error ${response?.status} when joining room`;
+          throw new Error(errorMessage);
+        }
+
+        if (!data.gameId) {
+          throw new Error("Missing gameId for game in games list from server response");
         }
 
         sessionStorage.setItem(
@@ -97,6 +145,7 @@ async function pullRooms() {
         console.error(err);
         roomJoinBtn.disabled = false;
       }
+      });
     });
 
     roomDiv.appendChild(roomNameSpan);
@@ -106,4 +155,6 @@ async function pullRooms() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", pullRoomsLoop);
+document.addEventListener("DOMContentLoaded", () => {
+  void pullRoomsLoop();
+});
