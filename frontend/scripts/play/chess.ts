@@ -285,7 +285,7 @@ export function updateCastlingRights(state: GameState, from: string, to: string)
   if (from === "a8" || to === "a8") state.castlingRights.bQ = false;
 }
 export function getPromotionChoice(state: GameState): Promise<"q" | "r" | "b" | "n"> {
-  const dialog = getSafeElementById("pawn-promotion-dialog") as HTMLDialogElement;
+  const dialog = getSafeElementById<HTMLDialogElement>("pawn-promotion-dialog");
   dialog.showModal();
 
   return new Promise((resolve) => {
@@ -379,7 +379,7 @@ export async function movePiece(
     state.chessboardState[fromRow][fromCol] = "";
     const enPassantCaptureRow = Number(state.enPassantCapture.charAt(0));
     const enPassantCaptureCol = Number(state.enPassantCapture.charAt(1));
-    state.chessboardState[enPassantCaptureRow][enPassantCaptureCol];
+    state.chessboardState[enPassantCaptureRow][enPassantCaptureCol] = "";
 
     state.enPassantCapture = "";
     state.enPassantDestination = "";
