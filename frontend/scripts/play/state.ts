@@ -51,9 +51,9 @@ export interface RoomGameState extends GameState {
 export function createStartingBoard(): string[][] {
   return [
     ["Rb", "Nb", "Bb", "Qb", "Kb", "Bb", "Nb", "Rb"],
-    Array(8).fill("Pb"),
-    ...Array.from({ length: 4 }, () => Array(8).fill("")),
-    Array(8).fill("Pw"),
+    Array<string>(8).fill("Pb"),
+    ...Array.from({ length: 4 }, () => Array<string>(8).fill("")),
+    Array<string>(8).fill("Pw"),
     ["Rw", "Nw", "Bw", "Qw", "Kw", "Bw", "Nw", "Rw"],
   ];
 }
