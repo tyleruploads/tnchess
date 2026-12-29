@@ -62,7 +62,7 @@ export function drawBoard(state: BotGameState, onMove: ((fromSquare: string, toS
         if (pieceCode.charAt(1) !== state.currentTurn || (myColor && pieceCode.charAt(1) !== myColor)) return;
 
         if (validateMove(state, state.selectedSquare, square)) {
-          movePiece(state, state.selectedSquare, square, null, {
+          await movePiece(state, state.selectedSquare, square, null, {
             isRoom: Boolean(state.playerColor),
             fromServer: false,
             onMove,
