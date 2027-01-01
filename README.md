@@ -7,6 +7,15 @@ TNChess is a free online chess website that allows you to play against other pla
 
 ![TNChess opened to a room game displaying a continuation of the Frankenstein-and-Dracula Vienna Game Variation](media/hero.png)
 
+## Features
+
+- **OTB:** Play right there, on one screen, with someone there right with you
+- **Rooms:** Create a room to play with someone over the internet, with a backend powered by chess-js to ensure reliability and prevent cheating
+- **Bot:** Play against a configurable Maia3 bot, which plays like a real human, all in your browser with WebAssembly, or on the server if that doesn't work
+- **Material and Points Tracking:** Track all of the pieces captured and net points, right to the top and bottom of the chess board
+- **Move History and Export:** View move history in SAN, and export the current position as a FEN or the full game as a PGN
+- **Simplicity:** No accounts, no super advanced styling, and no features you didn't ask for
+
 ## Contributing
 
 Contributions are what make open-source projects important. All contributions are highly appreciated.
