@@ -89,9 +89,27 @@ async function pullRoomsLoop(): Promise<void> {
 }
 
 async function pullRooms() {
-  const response = await fetch(`${serverAddress}/games/list`);
+  let response: Response;
+  try {
+    response = await fetch(`${serverAddress}/games/list`);
+  } catch (networkErr) {
+    const errorP = document.createElement("p");
+    errorP.textContent = "Could not reach the server to pull rooms. Check console.";
+    roomsDiv.replaceChildren(errorP);
+
+    throw networkErr;
+
+    return;
+  }
+
   if (!response.ok) {
     const errBody = await safeJson<{ error?: string }>(response, {});
+
+    const errorP = document.createElement("p");
+
+    errorP.textContent = `There has been an error when pulling rooms with an HTTP code of ${response.status}`;
+    roomsDiv.replaceChildren(errorP);
+
     throw new Error(errBody.error || `HTTP Error ${response.status} when pulling rooms`);
   }
 
