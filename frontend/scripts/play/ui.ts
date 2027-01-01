@@ -59,8 +59,8 @@ export function drawBoard(
         if (state.selectedSquare) {
           const fromRow = state.selectedSquare.getAttribute("data-row");
           const fromCol = state.selectedSquare.getAttribute("data-col");
-          if (!fromRow || typeof fromRow !== "number" || !fromCol || typeof fromCol !== "number") return;
-          const pieceCode = state.chessboardState[fromRow][fromCol];
+          if (fromRow === null || fromCol === null || Number.isNaN(Number(fromRow)) || Number.isNaN(Number(fromCol))) return;
+          const pieceCode = state.chessboardState[Number(fromRow)][Number(fromCol)];
 
           const myColor = state.playerColor === "white" ? "w" : state.playerColor === "black" ? "b" : null;
           if (pieceCode.charAt(1) !== state.currentTurn || (myColor && pieceCode.charAt(1) !== myColor)) return;
@@ -83,8 +83,8 @@ export function drawBoard(
           if (piece) {
             const toRow = square.getAttribute("data-row");
             const toCol = square.getAttribute("data-col");
-            if (!toRow || typeof toRow !== "number" || !toCol || typeof toCol !== "number") return;
-            const toPieceCode = state.chessboardState[toRow][toCol];
+            if (toRow === null || toCol === null || Number.isNaN(Number(toRow)) || Number.isNaN(Number(toCol))) return;
+            const toPieceCode = state.chessboardState[Number(toRow)][Number(toCol)];
 
             if (toPieceCode.charAt(1) === state.currentTurn) {
               clearHighlights(state.squares);
@@ -99,8 +99,8 @@ export function drawBoard(
 
         const clickedRow = square.getAttribute("data-row");
         const clickedCol = square.getAttribute("data-col");
-        if (!clickedRow || typeof clickedRow !== "number" || !clickedCol || typeof clickedCol !== "number") return;
-        const pieceCode = state.chessboardState[clickedRow][clickedCol];
+        if (clickedRow === null || clickedCol === null || Number.isNaN(Number(clickedRow)) || Number.isNaN(Number(clickedCol))) return;
+        const pieceCode = state.chessboardState[Number(clickedRow)][Number(clickedCol)];
 
         const myColor = state.playerColor === "white" ? "w" : state.playerColor === "black" ? "b" : null;
         if (pieceCode.charAt(1) !== state.currentTurn || (myColor && pieceCode.charAt(1) !== myColor)) return;
@@ -131,8 +131,8 @@ export function drawPieces(state: GameState) {
     if (!(square instanceof HTMLElement)) return;
     const row = square.getAttribute("data-row");
     const col = square.getAttribute("data-col");
-    if (!row || typeof row !== "number" || !col || typeof col !== "number") return;
-    const pieceCode = state.chessboardState[row][col];
+    if (row === null || col === null || Number.isNaN(Number(row)) || Number.isNaN(Number(col))) return;
+    const pieceCode = state.chessboardState[Number(row)][Number(col)];
 
     if (pieceCode === "") {
       square.replaceChildren();
