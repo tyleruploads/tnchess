@@ -20,8 +20,8 @@ TNChess is a free online chess website that allows you to play against other pla
 
 Contributions are what make open-source projects important. All contributions are highly appreciated.
 
-* **Found a bug or issue**: Open an Issue and throughly explain the problem, the steps to reproduce it, your operating system and the method you used to install MDEZ++, and all other relevant information that helps the problem get corrected
-* **Have an idea**: Open an Issue and explain your idea as much as possible, why you think it would be a good addition to MDEZ++, and any other important information.
+* **Found a bug or issue**: Open an Issue and throughly explain the problem, the steps to reproduce it, your browser, the domain you used to access TNChess, and all other relevant information that helps the problem get corrected
+* **Have an idea**: Open an Issue and explain your idea as much as possible, why you think it would be a good addition to TNChess, and any other important information.
 
 ## Security
 
